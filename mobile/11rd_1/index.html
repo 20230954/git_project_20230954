@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!-- 문서의 기본 언어를 지정해 브라우저와 보조 기술이 한국어로 읽게 합니다. -->
+<html lang="ko">
+<!-- 문자 인코딩, 모바일 크기, 페이지 제목과 디자인 파일을 설정합니다. -->
+<head>
+  <!-- 한글과 특수 문자가 깨지지 않도록 UTF-8 인코딩을 사용합니다. -->
+  <meta charset="UTF-8">
+  <!-- 화면 너비를 기기에 맞춰 모바일에서도 반응형으로 표시합니다. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 검색 결과와 브라우저 탭에서 사용할 서비스 설명입니다. -->
+  <meta name="description" content="KOBIS 영화 정보와 CINEMO 예매·극장 안내를 한곳에서 확인하세요.">
+  <!-- 모바일 브라우저 상단 색을 서비스 테마와 맞춥니다. -->
+  <meta name="theme-color" content="#252733">
+  <!-- 브라우저 탭과 방문 기록에 표시될 서비스 이름입니다. -->
+  <title>CINEMO | 영화의 모든 순간</title>
+  <!-- 화면 구조와 분리된 디자인 규칙을 불러옵니다. -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<!-- 페이지에 보이는 모든 콘텐츠를 시작합니다. -->
+<body>
+  <!-- 여러 화면에서 공통으로 사용하는 상단 메뉴입니다. -->
+  <header class="site-header">
+    <!-- 빠른 이동과 안내 문구를 담는 작은 위쪽 메뉴입니다. -->
+    <div class="header-top">
+      <!-- 브랜드 홈으로 이동합니다. -->
+      <a href="#/movies">CINEMO CLUB</a>
+      <!-- 극장 안내 화면으로 이동합니다. -->
+      <a href="#/theaters">극장 안내</a>
+      <!-- 빠른 예매 화면으로 이동합니다. -->
+      <a href="#/booking">빠른 예매</a>
+      <!-- 영화 정보 제공처를 알립니다. -->
+      <span class="header-top-right">KOBIS 영화정보</span>
+    </div>
+    <!-- 브랜드, 화면 이동 메뉴와 검색 기능을 나란히 배치합니다. -->
+    <div class="header-main">
+      <!-- CINEMO 로고를 누르면 영화 화면으로 돌아갑니다. -->
+      <a class="brand" href="#/movies" aria-label="CINEMO 영화 화면">
+        <!-- 브랜드를 상징하는 첫 글자 표시입니다. -->
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <!-- 서비스 이름을 텍스트로 표시합니다. -->
+        <span>CINEMO</span>
+      </a>
+      <!-- 주소를 바꾸어 영화, 예매, 극장 화면을 전환하는 메뉴입니다. -->
+      <nav class="main-nav" aria-label="주요 메뉴">
+        <!-- 영화 목록 화면을 선택합니다. -->
+        <a class="nav-link" href="#/movies" data-route="movies">영화</a>
+        <!-- 독립된 예매 화면을 선택합니다. -->
+        <a class="nav-link" href="#/booking" data-route="booking">예매</a>
+        <!-- 독립된 극장 찾기 화면을 선택합니다. -->
+        <a class="nav-link" href="#/theaters" data-route="theaters">극장</a>
+        <!-- 가운데 로고도 영화 홈으로 돌아가는 링크입니다. -->
+        <a class="nav-link nav-brand" href="#/movies" aria-label="CINEMO 홈">
+          <span class="brand-center">CINEMO</span>
+        </a>
+        <!-- 이벤트 화면 안의 이벤트 영역으로 이동합니다. -->
+        <a class="nav-link" href="#/movies#events">이벤트</a>
+        <!-- 멤버십 안내 영역으로 이동합니다. -->
+        <a class="nav-link" href="#/movies#membership">혜택</a>
+      </nav>
+      <!-- 빠른 예매 링크와 영화 검색을 배치합니다. -->
+      <div class="header-actions">
+        <!-- 현재 화면에서 영화 제목을 검색하는 입력 칸입니다. -->
+        <label class="search-box" id="header-search-box">
+          <span aria-hidden="true">⌕</span>
+          <span class="visually-hidden">영화 제목 검색</span>
+          <input id="movie-search" type="search" placeholder="영화 제목 검색" autocomplete="off">
+        </label>
+        <!-- 예매 화면 바로 가기입니다. -->
+        <a class="header-icon" href="#/booking" aria-label="빠른 예매">▦</a>
+      </div>
+    </div>
+  </header>
+  <!-- 자바스크립트가 현재 주소에 맞는 화면을 이곳에 표시합니다. -->
+  <main id="app" tabindex="-1" aria-live="polite">
+    <!-- 스크립트 실행 전 잠시 보여 줄 초기 안내입니다. -->
+    <p class="page-loading">CINEMO 화면을 준비하고 있습니다.</p>
+  </main>
+  <!-- 모든 화면에서 공유하는 서비스 바닥글입니다. -->
+  <footer class="site-footer">
+    <!-- 바닥글의 브랜드 홈 링크입니다. -->
+    <a class="footer-brand" href="#/movies">CINEMO</a>
+    <!-- 실제 API와 예시 기능의 범위를 알려줍니다. -->
+    <p>영화 정보는 KOBIS 오픈 API를 사용합니다. 상영 시간·좌석 정보는 체험용 예시입니다.</p>
+    <!-- 서비스 내 화면과 저작권 안내를 표시합니다. -->
+    <div class="footer-bottom">
+      <span><a href="#/movies">영화</a>　<a href="#/booking">예매</a>　<a href="#/theaters">극장</a></span>
+      <span>© 2026 CINEMO</span>
+    </div>
+  </footer>
+  <!-- 작은 화면에서 주요 화면을 빠르게 이동하는 고정 메뉴입니다. -->
+  <nav class="mobile-nav" aria-label="모바일 메뉴">
+    <a class="mobile-nav-item" href="#/movies" data-route="movies"><span aria-hidden="true">▣</span><small>영화</small></a>
+    <a class="mobile-nav-item" href="#/booking" data-route="booking"><span aria-hidden="true">▤</span><small>예매</small></a>
+    <a class="mobile-nav-item" href="#/theaters" data-route="theaters"><span aria-hidden="true">⌖</span><small>극장</small></a>
+  </nav>
+  <!-- 사용자에게 작업 결과와 API 오류를 알려 주는 공통 알림입니다. -->
+  <div class="toast-message" id="toast-message" role="status" aria-live="polite"></div>
+  <!-- 페이지 템플릿, API 연결과 사용자 상호작용을 관리합니다. -->
+  <script src="script.js" defer></script>
+</body>
+</html>

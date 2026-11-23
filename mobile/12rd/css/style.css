@@ -1,0 +1,305 @@
+/* 모든 요소의 크기를 테두리까지 포함해 계산합니다. */
+* { box-sizing: border-box; }
+
+/* 기본 글꼴과 서비스의 대표 색상을 정의합니다. */
+:root { color-scheme: light; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: #17231d; background: #f3f5f0; font-synthesis: none; text-rendering: optimizeLegibility; }
+
+/* 따뜻한 회백색 바탕과 은은한 초록 빛을 페이지 전체에 깔아줍니다. */
+body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(ellipse at 86% 12%, #e1eee3 0, transparent 26%), #f3f5f0; }
+
+/* 콘텐츠 폭을 제한해 넓은 화면에서도 읽기 좋게 정렬합니다. */
+.page-shell { width: min(100% - 64px, 1120px); margin: 0 auto; }
+
+/* 헤더를 얇고 단정한 내비게이션처럼 구성합니다. */
+.topbar { height: 82px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #dfe6de; }
+
+/* 브랜드 이름과 버스 아이콘을 한 줄로 배치합니다. */
+.brand { display: inline-flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+
+/* 브랜드 아이콘을 초록색 둥근 사각형으로 강조합니다. */
+.brand-icon { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 14px; background: #167849; color: #fff; box-shadow: 0 7px 16px #1678492b; }
+
+/* 헤더의 버스 그림에 선 아이콘 스타일을 적용합니다. */
+.brand-icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+
+/* 서비스 이름을 선명하고 단정하게 표시합니다. */
+.brand-name { font-size: 17px; font-weight: 850; letter-spacing: -0.7px; }
+
+/* 서비스 이름의 보조 단어는 잎사귀 초록으로 구분합니다. */
+.brand-name span { color: #167849; }
+
+/* 실시간 표시를 밝은 캡슐 형태로 표현합니다. */
+.live-label { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border: 1px solid #d4e9d9; border-radius: 999px; background: #edf7ef; color: #286843; font-size: 12px; font-weight: 750; }
+
+/* 실시간 점을 작은 빛 번짐과 함께 표시합니다. */
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: #21a35b; box-shadow: 0 0 0 4px #21a35b1b; }
+
+/* 소개 영역을 깊은 초록색 히어로 카드로 꾸밉니다. */
+.intro { position: relative; display: grid; min-height: 338px; grid-template-columns: 1.08fr .92fr; align-items: center; overflow: hidden; margin-top: 30px; padding: 48px 58px; border-radius: 28px; background: radial-gradient(ellipse at 80% 10%, #ffffff12, transparent 40%), linear-gradient(118deg, #123c2d 0%, #14523a 58%, #176447 100%); box-shadow: 0 24px 54px #183e2b26; color: #fff; }
+
+/* 제목과 설명을 히어로 카드의 왼쪽 열에 함께 배치합니다. */
+.intro-copy-block { position: relative; z-index: 1; }
+
+/* 히어로 문구 위쪽의 영문 라벨을 작은 트래킹 글꼴로 표시합니다. */
+.eyebrow, .section-kicker { margin: 0 0 15px; color: #8ed3a5; font-size: 10px; font-weight: 900; letter-spacing: 1.8px; }
+
+/* 메인 제목을 크고 단단한 글꼴로 표현합니다. */
+h1 { position: relative; z-index: 1; margin: 0; font-size: clamp(34px, 4.2vw, 48px); line-height: 1.28; letter-spacing: -2.2px; }
+
+/* 제목의 두 번째 줄을 연한 민트색으로 강조합니다. */
+h1 span { color: #a7e5b7; }
+
+/* 설명 문구는 대비를 낮춰 제목보다 부드럽게 읽히게 합니다. */
+.intro-copy { position: relative; z-index: 1; max-width: 430px; margin: 17px 0 0; color: #d3e4d8; font-size: 14px; line-height: 1.8; }
+
+/* 히어로 오른쪽의 버스 노선 일러스트 영역을 잡습니다. */
+.hero-art { position: relative; min-height: 240px; height: 100%; }
+
+/* 노선 장식 원의 공통 모양을 지정합니다. */
+.hero-orbit { position: absolute; top: 50%; left: 52%; border: 1px solid #ffffff17; border-radius: 50%; transform: translate(-50%, -50%); }
+
+/* 가장 큰 원으로 넓은 이동 경로를 표현합니다. */
+.orbit-one { width: 270px; height: 270px; }
+
+/* 안쪽 원을 겹쳐 일러스트에 깊이를 줍니다. */
+.orbit-two { width: 205px; height: 205px; border-style: dashed; }
+
+/* 지도 경로의 대각선 라인을 그립니다. */
+.route-map { position: absolute; top: 48%; left: 50%; width: 235px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #83d79b55, #a5e9b5); box-shadow: 0 0 18px #98e3aa40; transform: translate(-50%, -50%) rotate(-32deg); }
+
+/* 노선 위 정류장 표시를 원형으로 만듭니다. */
+.route-stop { position: absolute; top: 50%; width: 13px; height: 13px; border: 3px solid #a9e5b7; border-radius: 50%; background: #14523a; transform: translateY(-50%); }
+
+/* 노선 첫 번째 정류장을 왼쪽에 배치합니다. */
+.stop-one { left: 8%; }
+
+/* 노선 두 번째 정류장을 중앙에 배치합니다. */
+.stop-two { left: 51%; width: 17px; height: 17px; background: #f8cf78; border-color: #fff0c8; box-shadow: 0 0 0 6px #f8cf7822; }
+
+/* 노선 세 번째 정류장을 오른쪽에 배치합니다. */
+.stop-three { right: 7%; }
+
+/* 이동하는 버스를 떠 있는 원형 토큰으로 표현합니다. */
+.route-bus { position: absolute; top: 50%; left: 69%; display: grid; width: 51px; height: 51px; place-items: center; border: 1px solid #ffffff32; border-radius: 17px; background: #fff; color: #167849; box-shadow: 0 12px 30px #061d1280; transform: translate(-50%, -50%) rotate(32deg); }
+
+/* 노선 그림 안의 버스 아이콘에 선 스타일을 적용합니다. */
+.route-bus svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+
+/* 히어로 일러스트 아래쪽에 실시간 캡션을 배치합니다. */
+.hero-art-label { position: absolute; right: 0; bottom: 1px; display: grid; gap: 5px; text-align: right; }
+
+/* 일러스트 캡션의 영문 라벨을 작고 밝게 표시합니다. */
+.hero-art-label span { color: #a4d5b1; font-size: 9px; font-weight: 800; letter-spacing: 1.5px; }
+
+/* 일러스트 캡션의 안내 문구를 선명하게 표시합니다. */
+.hero-art-label strong { color: #f0f8f2; font-size: 12px; font-weight: 700; }
+
+/* 검색 박스를 히어로 아래쪽에 살짝 겹쳐 떠 있는 카드로 만듭니다. */
+.search-panel { position: relative; z-index: 2; margin: -25px 24px 0; padding: 22px 26px 24px; border: 1px solid #e8ede7; border-radius: 18px; background: #fff; box-shadow: 0 18px 42px #233c2c14; }
+
+/* 검색 방식 탭을 부드러운 캡슐형 세그먼트로 배치합니다. */
+.search-tabs { display: flex; width: fit-content; gap: 4px; margin: 0 0 18px; padding: 4px; border: 0; border-radius: 11px; background: #f2f5f1; }
+
+/* 검색 방식 탭의 비활성 스타일을 설정합니다. */
+.search-tab { position: relative; padding: 9px 14px; border: 0; border-radius: 8px; background: transparent; color: #77827a; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
+
+/* 선택된 검색 방식은 흰색 탭과 그림자로 강조합니다. */
+.search-tab.is-active { background: #fff; color: #176f43; box-shadow: 0 2px 7px #263c2d13; }
+
+/* 밑줄 방식의 기존 탭 장식은 사용하지 않습니다. */
+.search-tab.is-active::after { display: none; }
+
+/* 검색 입력창과 실행 버튼을 한 줄로 정렬합니다. */
+.search-form { position: relative; display: flex; gap: 10px; }
+
+/* 검색 입력 아이콘을 입력창 왼쪽에 배치합니다. */
+.search-icon { position: absolute; top: 50%; left: 17px; color: #87958a; font-size: 23px; line-height: 1; transform: translateY(-55%); }
+
+/* 입력창을 넓고 부드러운 회색 필드로 표현합니다. */
+.search-form input { width: 100%; min-width: 0; height: 54px; padding: 0 16px 0 48px; border: 1px solid #e2e8e2; border-radius: 11px; outline: none; background: #f8faf8; color: #17231d; font: inherit; font-size: 14px; transition: border-color .2s, box-shadow .2s, background .2s; }
+
+/* 입력창에 포커스가 오면 선명한 초록 링을 표시합니다. */
+.search-form input:focus { border-color: #42976a; background: #fff; box-shadow: 0 0 0 4px #16784915; }
+
+/* 조회 버튼을 브랜드 초록의 확실한 주요 동작으로 표현합니다. */
+.primary-button { flex: 0 0 auto; min-width: 132px; height: 54px; padding: 0 18px; border: 0; border-radius: 11px; background: #167849; color: #fff; font: inherit; font-size: 13px; font-weight: 850; cursor: pointer; box-shadow: 0 5px 12px #16784922; transition: background .2s, transform .15s, box-shadow .2s; }
+
+/* 주요 버튼에 마우스를 올리면 더 진한 초록으로 바꿉니다. */
+.primary-button:hover { background: #105f39; box-shadow: 0 7px 16px #16784932; }
+
+/* 주요 버튼을 눌렀을 때 살짝 눌리는 동작을 보여줍니다. */
+.primary-button:active { transform: translateY(1px); }
+
+/* API 처리 중 비활성 버튼은 흐린 색으로 표시합니다. */
+.primary-button:disabled { background: #9abca6; box-shadow: none; cursor: wait; }
+
+/* 정류소 ID 입력창도 검색 폼 높이에 맞춰 정렬합니다. */
+.id-form { align-items: center; }
+
+/* ID 표시를 입력창 왼쪽에 배치합니다. */
+.id-prefix { position: absolute; left: 17px; color: #167849; font-size: 12px; font-weight: 900; letter-spacing: .5px; }
+
+/* 정류소 ID 입력창의 텍스트 시작 위치를 맞춥니다. */
+.id-form input { padding-left: 48px; }
+
+/* 정류소 ID 입력 도움말을 작고 차분하게 표시합니다. */
+.field-hint { margin: 10px 0 0; color: #89938b; font-size: 11px; }
+
+/* 스크린 리더 전용 입력 레이블은 화면 밖에 배치합니다. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+/* 정류소 검색 결과를 세로 카드 목록으로 표시합니다. */
+.station-results { display: grid; gap: 8px; margin-top: 12px; }
+
+/* 검색된 정류소 하나를 클릭 가능한 밝은 행으로 꾸밉니다. */
+.station-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 13px 15px; border: 1px solid #e7ece7; border-radius: 11px; background: #fbfcfb; color: #25332a; text-align: left; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
+
+/* 정류소 행에 포인터를 올리면 초록 테두리와 살짝 이동 효과를 줍니다. */
+.station-option:hover { border-color: #a9d8b8; background: #f4fbf6; transform: translateY(-1px); }
+
+/* 정류소 이름과 지역 설명을 세로로 묶습니다. */
+.station-option-main { display: grid; gap: 5px; }
+
+/* 정류소 이름을 선명한 글씨로 표시합니다. */
+.station-option-name { font-size: 13px; font-weight: 850; }
+
+/* 지역명과 정류소 ID를 보조 정보로 표시합니다. */
+.station-option-detail { color: #7c8980; font-size: 11px; }
+
+/* 검색 결과의 안내와 오류 문구를 보기 좋게 표시합니다. */
+.inline-message { grid-column: 1 / -1; margin: 4px 0 0; color: #718078; font-size: 11px; line-height: 1.6; }
+
+/* 검색 오류 안내는 붉은색으로 구분합니다. */
+.inline-message.error { color: #c43b35; }
+
+/* 빠른 조회 영역을 검색 카드 아래에 간결하게 배치합니다. */
+.examples { display: flex; align-items: center; gap: 18px; padding: 21px 24px 28px; }
+
+/* 예시 제목과 보조 문구를 세로로 묶습니다. */
+.examples-heading { display: grid; gap: 4px; flex: 0 0 auto; margin: 0; }
+
+/* 빠른 조회 제목을 작고 진하게 표시합니다. */
+.examples-heading h2 { margin: 0; color: #334138; font-size: 12px; font-weight: 850; }
+
+/* 예시 ID 설명은 낮은 대비로 표시합니다. */
+.examples-heading span { color: #929b93; font-size: 10px; }
+
+/* 예시 ID 버튼을 한 줄에 놓고 화면이 좁으면 줄 바꿈합니다. */
+.example-list { display: flex; flex-wrap: wrap; gap: 7px; }
+
+/* 예시 버튼을 가볍고 눌러보고 싶은 칩 형태로 꾸밉니다. */
+.example-button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid #e3e9e3; border-radius: 8px; background: #fff; color: #68746b; font: inherit; font-size: 10px; cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
+
+/* 예시 ID 칩에 마우스를 올리면 초록 테두리를 강조합니다. */
+.example-button:hover { border-color: #a9d8b8; background: #f4fbf6; color: #176f43; }
+
+/* 예시 버튼 안의 숫자 ID를 고정 폭 글꼴로 구별합니다. */
+.example-button span { color: #167849; font-family: Consolas, monospace; font-size: 10px; font-weight: 800; }
+
+/* 도착 정보 패널을 밝은 표면과 섬세한 경계로 만듭니다. */
+.arrival-section { padding: 25px 27px 20px; border: 1px solid #e7ece6; border-radius: 18px; background: #fff; box-shadow: 0 14px 36px #233c2c0d; }
+
+/* 정류소 제목과 새로고침 컨트롤을 양쪽으로 정렬합니다. */
+.arrival-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid #edf0ed; }
+
+/* 도착 패널 영문 라벨을 작은 캡션으로 표시합니다. */
+.section-kicker { margin-bottom: 7px; color: #8a958c; font-size: 9px; letter-spacing: 1.6px; }
+
+/* 선택된 정류소 이름을 결과 영역의 중심 제목으로 만듭니다. */
+.arrival-heading h2 { margin: 0; color: #1d2c22; font-size: 20px; letter-spacing: -.7px; }
+
+/* 정류소 ID와 지역을 제목 아래 보조 문구로 표시합니다. */
+.station-meta { margin: 6px 0 0; color: #879188; font-size: 11px; }
+
+/* 자동 새로고침과 수동 버튼을 한 줄로 정렬합니다. */
+.refresh-controls { display: flex; align-items: center; gap: 14px; }
+
+/* 자동 새로고침 옵션을 가볍고 작은 컨트롤로 표시합니다. */
+.auto-refresh { display: inline-flex; align-items: center; gap: 7px; color: #718078; font-size: 11px; white-space: nowrap; cursor: pointer; }
+
+/* 체크박스 강조색을 서비스 초록으로 통일합니다. */
+.auto-refresh input { width: 15px; height: 15px; margin: 0; accent-color: #167849; }
+
+/* 수동 새로고침 버튼을 얇은 테두리의 보조 액션으로 만듭니다. */
+.refresh-button { height: 38px; padding: 0 12px; border: 1px solid #e1e7e1; border-radius: 9px; background: #fff; color: #34443a; font: inherit; font-size: 11px; font-weight: 750; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+
+/* 활성 새로고침 버튼에 초록색 인터랙션을 줍니다. */
+.refresh-button:not(:disabled):hover { border-color: #a8d1b4; background: #f4fbf6; color: #167849; }
+
+/* 비활성 새로고침 버튼은 사용할 수 없음을 보여줍니다. */
+.refresh-button:disabled { color: #a5ada7; cursor: not-allowed; }
+
+/* 초기 안내와 조회 상태를 넉넉한 빈 공간에 중앙 배치합니다. */
+.status-box { display: flex; min-height: 220px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #7c8980; text-align: center; }
+
+/* 상태 아이콘을 부드러운 민트 원 안에 넣습니다. */
+.status-icon { display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid #e3eee5; border-radius: 16px; background: #f2f8f3; color: #4a8f63; font-size: 22px; }
+
+/* 상태 안내 문구의 길이와 줄 간격을 정돈합니다. */
+.status-box p { max-width: 540px; margin: 0; color: #7c8980; font-size: 12px; line-height: 1.7; }
+
+/* 조회 중에는 상태 아이콘을 회전 스피너로 표시합니다. */
+.status-box.is-loading .status-icon { border: 3px solid #dceee2; border-top-color: #167849; border-radius: 50%; background: transparent; animation: spin .8s linear infinite; font-size: 0; }
+
+/* 오류 상태는 붉은 배경으로 구분합니다. */
+.status-box.is-error .status-icon { border-color: #f6dfdd; background: #fff4f3; color: #d6453d; }
+
+/* 스피너가 한 바퀴 회전하는 애니메이션을 정의합니다. */
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 버스 도착 정보 카드 사이에 일정한 간격을 둡니다. */
+.arrival-list { display: grid; gap: 10px; padding-top: 17px; }
+
+/* 개별 버스 정보를 옅은 배경의 넓은 행으로 표현합니다. */
+.arrival-card { display: grid; grid-template-columns: minmax(100px, 1fr) 1.25fr 1fr 1fr; align-items: center; gap: 15px; padding: 17px 18px; border: 1px solid #e7ece7; border-radius: 13px; background: linear-gradient(110deg, #fbfdfb, #fff); transition: border-color .2s, box-shadow .2s, transform .2s; }
+
+/* 도착 카드를 살짝 들어 올려 현재 정보 카드임을 강조합니다. */
+.arrival-card:hover { border-color: #cce3d2; box-shadow: 0 8px 20px #1a40230c; transform: translateY(-1px); }
+
+/* 노선 이름과 버스 종류를 세로로 배열합니다. */
+.route-block { display: grid; justify-items: start; gap: 7px; }
+
+/* 버스 노선 번호를 가장 먼저 읽히도록 크게 표시합니다. */
+.route-name { color: #1d2c22; font-size: 19px; font-weight: 900; letter-spacing: -.5px; }
+
+/* 버스 종류를 작은 초록 라벨로 표시합니다. */
+.route-type { padding: 4px 7px; border-radius: 5px; background: #edf7ef; color: #287348; font-size: 9px; font-weight: 800; }
+
+/* 도착 예정 시간과 설명을 하나의 강조 그룹으로 묶습니다. */
+.arrival-time { display: grid; gap: 5px; }
+
+/* 도착 예정 분은 경기도 버스의 빨간 포인트 색으로 강조합니다. */
+.arrival-minutes { color: #d8433e; font-size: 19px; font-weight: 900; letter-spacing: -.4px; }
+
+/* 곧 도착하는 버스는 녹색으로 안전하게 강조합니다. */
+.arrival-minutes.is-soon { color: #167849; }
+
+/* 잔여 정류장과 좌석 정보를 세로로 정돈합니다. */
+.arrival-detail { display: grid; gap: 6px; }
+
+/* 상세 지표의 이름은 보조 캡션처럼 작게 표현합니다. */
+.detail-label { color: #929b93; font-size: 10px; }
+
+/* 상세 지표 값은 진한 글씨로 빠르게 읽히게 합니다. */
+.detail-value { color: #34443a; font-size: 13px; font-weight: 850; }
+
+/* 마지막 조회 시각을 결과 아래 오른쪽에 배치합니다. */
+.last-updated { margin: 13px 2px 0; color: #9aa39c; font-size: 10px; text-align: right; }
+
+/* 데이터 출처와 주의사항을 작은 중앙 푸터로 표시합니다. */
+.footer { padding: 27px 0 34px; color: #929b93; font-size: 10px; line-height: 1.8; text-align: center; }
+
+/* 푸터 안내 문구의 기본 여백을 줄입니다. */
+.footer p { margin: 3px 0; }
+
+/* hidden 속성이 다른 레이아웃 규칙에 덮이지 않도록 합니다. */
+[hidden] { display: none !important; }
+
+/* 키보드 사용자가 현재 포커스된 컨트롤을 찾을 수 있게 합니다. */
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #f0bd58; outline-offset: 3px; }
+
+/* 중간 화면에서는 히어로 그림과 도착 카드 간격을 줄입니다. */
+@media (max-width: 760px) { .page-shell { width: min(100% - 40px, 640px); } .intro { min-height: 315px; grid-template-columns: 1fr .7fr; padding: 42px 38px; } .hero-art { transform: scale(.88); transform-origin: center right; } .arrival-card { grid-template-columns: 1fr 1.2fr 1fr; } .arrival-detail:last-child { grid-column: 2 / 4; } .arrival-heading { align-items: flex-start; flex-direction: column; } .refresh-controls { width: 100%; justify-content: space-between; } }
+
+/* 스마트폰에서는 히어로와 검색 인터페이스를 세로로 정렬합니다. */
+@media (max-width: 520px) { .page-shell { width: calc(100% - 28px); } .topbar { height: 70px; } .brand-icon { width: 38px; height: 38px; border-radius: 12px; } .brand-name { font-size: 15px; } .live-label { padding: 7px 9px; font-size: 10px; } .intro { min-height: 0; grid-template-columns: 1fr; margin-top: 18px; padding: 34px 25px 24px; border-radius: 22px; } .eyebrow { margin-bottom: 12px; font-size: 9px; } h1 { font-size: clamp(32px, 9vw, 40px); letter-spacing: -1.7px; } .intro-copy { max-width: 300px; margin-top: 12px; font-size: 12px; } .hero-art { position: absolute; right: -25px; bottom: -16px; width: 190px; min-height: 150px; opacity: .43; transform: scale(.72); transform-origin: bottom right; } .hero-art-label { display: none; } .search-panel { margin: -13px 10px 0; padding: 17px 15px; border-radius: 15px; } .search-tabs { margin-bottom: 14px; } .search-tab { padding: 8px 11px; font-size: 11px; } .search-form { flex-wrap: wrap; gap: 8px; } .search-form input { flex: 1 1 100%; height: 49px; font-size: 12px; } .primary-button { width: 100%; height: 47px; font-size: 12px; } .examples { align-items: flex-start; flex-direction: column; gap: 10px; padding: 18px 10px 22px; } .example-list { gap: 6px; } .example-button { padding: 7px 9px; font-size: 9px; } .example-button span { font-size: 9px; } .arrival-section { padding: 19px 15px 15px; border-radius: 15px; } .arrival-heading h2 { font-size: 18px; } .refresh-controls { gap: 8px; } .auto-refresh { font-size: 10px; } .refresh-button { height: 36px; padding: 0 9px; font-size: 10px; } .status-box { min-height: 185px; } .arrival-card { grid-template-columns: 1fr 1fr; gap: 13px 10px; padding: 14px; } .arrival-detail:last-child { grid-column: auto; } .route-name { font-size: 17px; } .arrival-minutes { font-size: 17px; } .detail-value { font-size: 12px; } .footer { padding: 22px 5px 28px; font-size: 9px; } }
