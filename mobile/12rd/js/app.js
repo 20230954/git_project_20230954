@@ -40,7 +40,7 @@ let refreshTimer = null;
 let selectedStation = null;
 
 // API 설정이 없으면 화면에 오류를 표시하고 이후 실행을 중단합니다.
-if (!apiConfig || !apiConfig.apiKey || !apiConfig.arrivalEndpoint || !apiConfig.stationSearchEndpoint) {
+if (!apiConfig || !apiConfig.apiKey || !apiConfig.stationSearchApiKey || !apiConfig.arrivalEndpoint || !apiConfig.stationSearchEndpoint) {
   // 잘못된 설정을 사용자에게 안내합니다.
   showStatus("config.js의 API 주소와 인증키 설정을 확인해 주세요.", "error");
 } else {
@@ -113,7 +113,7 @@ async function searchStationsByName(event) {
   setFormBusy(stationSearchForm, true);
   try {
     // 검색어를 기준으로 정류소 검색 API 주소를 만듭니다.
-    const requestUrl = buildApiUrl(apiConfig.stationSearchEndpoint, apiConfig.stationSearchMethod, { keyword: keyword });
+    const requestUrl = buildApiUrl(apiConfig.stationSearchEndpoint, apiConfig.stationSearchMethod, { keyword: keyword }, apiConfig.stationSearchApiKey);
     // 정류소 검색 결과를 JSON 또는 XML에서 읽어옵니다.
     const responseData = await requestApiData(requestUrl);
     // 결과 객체에서 정류소 목록을 찾아 배열로 변환합니다.
@@ -296,11 +296,11 @@ function updateAutomaticRefresh() {
 }
 
 // API 주소, 메서드, 요청 변수를 안전하게 합쳐 URL을 만듭니다.
-function buildApiUrl(baseEndpoint, methodName, parameters) {
+function buildApiUrl(baseEndpoint, methodName, parameters, serviceKey) {
   // 기본 주소 끝의 슬래시를 제거하고 API 메서드를 붙입니다.
   const requestUrl = new URL(`${baseEndpoint.replace(/\/$/, "")}/${methodName}`);
   // 공공데이터 API 인증키를 설정합니다.
-  requestUrl.searchParams.set("serviceKey", apiConfig.apiKey);
+  requestUrl.searchParams.set("serviceKey", serviceKey || apiConfig.apiKey);
   // JSON 응답을 우선 요청합니다.
   requestUrl.searchParams.set("format", "json");
   // 다른 API 구현과의 호환을 위해 응답 형식 파라미터도 지정합니다.
@@ -630,6 +630,8 @@ function getReadableError(error) {
   const message = error && error.message ? error.message : "알 수 없는 오류가 발생했습니다.";
   // 브라우저의 네트워크 차단과 CORS 오류를 안내합니다.
   if (message.includes("Failed to fetch") || message.includes("NetworkError")) return "API 서버에 연결할 수 없습니다. 인터넷 연결이나 브라우저의 CORS 허용 여부를 확인해 주세요.";
+  // HTTP 403은 정류소 API의 별도 활용 신청이나 인증 권한을 확인하도록 안내합니다.
+  if (/HTTP 403/i.test(message)) return "정류소 검색 API 접근이 거부되었습니다. 공공데이터포털에서 경기버스 정류소 조회 API(busstationservice/v2) 활용 신청이 승인됐는지 확인해 주세요. 도착 정보 API와 정류소 검색 API는 별도 서비스라 각각 신청이 필요할 수 있습니다.";
   // 인증키 오류나 만료를 구체적으로 안내합니다.
   if (/인증|service key|serviceKey|키가|키 오류/i.test(message)) return `${message} config.js의 공공데이터포털 인증키와 활용 신청 상태를 확인해 주세요.`;
   // 그 외 오류는 원문으로 안내합니다.

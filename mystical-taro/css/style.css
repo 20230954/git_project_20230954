@@ -1,0 +1,599 @@
+body {
+    background-color: #070512;
+    color: #E2E8F0;
+    font-family: 'Noto Sans KR', sans-serif;
+    overflow-x: hidden;
+    user-select: none;
+}
+
+/* 입력창은 글자 선택이 가능해야 합니다 */
+input, textarea { user-select: text; }
+
+/* ==================== Starry & Cosmic background ==================== */
+.stars-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(ellipse at bottom, #1D1A3C 0%, #070512 100%);
+}
+
+.star {
+    position: absolute;
+    background-color: #ffffff;
+    border-radius: 50%;
+    animation: twinkle var(--duration, 3s) infinite ease-in-out var(--delay, 0s);
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.3); filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8)); }
+}
+
+/* ==================== 햄버거 드롭다운 (공통) ==================== */
+.dropdown { position: relative; display: inline-block; }
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0; top: 100%;
+    margin-top: 8px;
+    background-color: #14112B;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px rgba(0,0,0,0.5);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    z-index: 50;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+.dropdown-content.show { display: block; }
+.dropdown-content a {
+    color: #cbd5e1;
+    padding: 10px 14px;
+    text-decoration: none;
+    display: block;
+    font-size: 12px;
+    transition: 0.2s;
+}
+.dropdown-content a:hover { background-color: #1D1A3C; color: #f8eebe; }
+
+/* ==================== Card 3D Flip (결과 화면) ==================== */
+.card-container {
+    perspective: 1000px;
+    width: 160px;
+    height: 240px;
+    flex-shrink: 0;
+    margin-left: auto;
+    margin-right: auto;
+    outline: none;
+}
+@media (min-width: 640px) {
+    .card-container { width: 176px; height: 264px; }
+}
+.card-container:focus-visible .card-inner { box-shadow: 0 0 0 3px rgba(230, 202, 101, 0.7); border-radius: 0.75rem; }
+
+.card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transform-style: preserve-3d;
+}
+.card-container.flipped .card-inner { transform: rotateY(180deg); }
+.card-container:hover .card-inner { filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.35)); }
+
+.card-front, .card-back {
+    position: absolute;
+    width: 100%; height: 100%;
+    top: 0; left: 0;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+.card-back { transform: rotateY(0deg); background: #0B091A; }
+.card-front { transform: rotateY(180deg); }
+/* (이전 버전 호환용) */
+.card-front.reversed-card { transform: rotateY(180deg) rotate(180deg); }
+
+/* 카드 그림: 역방향이면 그림만 180도 회전 (이름 띠는 그대로) */
+.card-art {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.6s ease;
+}
+.card-art.is-reversed { transform: rotate(180deg); }
+.card-img {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+}
+.card-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+    padding: 10%;
+    color: var(--suit-color, #e6ca65);
+    background: radial-gradient(circle at 50% 40%, #1D1A3C 0%, #070512 80%);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+}
+.card-name-bar {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 4px 6px;
+    text-align: center;
+    background: rgba(7, 5, 18, 0.85);
+    border-top: 1px solid rgba(212, 175, 55, 0.3);
+    font-family: 'Gowun Batang', serif;
+    font-weight: 700;
+    font-size: 11px;
+    color: #f8eebe;
+    z-index: 2;
+}
+
+/* 카드 뒷면 디자인 */
+.card-back-design {
+    width: 100%; height: 100%;
+    padding: 8%;
+    background:
+        radial-gradient(circle at 50% 50%, rgba(212,175,55,0.18) 0 18%, transparent 19%),
+        repeating-linear-gradient(45deg, rgba(212,175,55,0.06) 0 6px, transparent 6px 12px),
+        #14112B;
+}
+.card-back-inner {
+    width: 100%; height: 100%;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10% 0;
+    color: rgba(230, 202, 101, 0.6);
+}
+.card-back-inner i { font-size: 1.6rem; color: #e6ca65; }
+.card-back-design.is-small { padding: 10%; }
+.card-back-design.is-small .card-back-inner { justify-content: center; padding: 0; border-radius: 0.3rem; }
+.card-back-design.is-small .card-back-inner i { font-size: 0.8rem; }
+
+/* ==================== Scrollbar ==================== */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #0B091A; }
+::-webkit-scrollbar-thumb { background: #3D3875; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+/* ==================== Glow ==================== */
+.gold-glow { box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
+
+.grid-card { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+.grid-card:hover {
+    transform: translateY(-8px) scale(1.05);
+    z-index: 50;
+    box-shadow: 0 12px 30px rgba(212, 175, 55, 0.6);
+    border-color: #f8eebe;
+}
+
+/* ==================== STEP 1 : 설정 화면 ==================== */
+.setup-block { margin-bottom: 1.75rem; }
+.setup-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    color: #f3e5ab;
+    font-family: 'Gowun Batang', serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+.step-num {
+    width: 1.4rem; height: 1.4rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    background: rgba(212, 175, 55, 0.2);
+    border: 1px solid rgba(212, 175, 55, 0.6);
+    color: #f8eebe;
+    font-family: 'Cinzel', serif;
+}
+
+.option-card {
+    position: relative;
+    text-align: left;
+    padding: 0.8rem;
+    border-radius: 0.75rem;
+    border: 2px solid #2A2654;
+    background: rgba(29, 26, 60, 0.35);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+.option-card:hover { border-color: rgba(212, 175, 55, 0.45); background: rgba(42, 38, 84, 0.5); }
+.option-card.is-active {
+    border-color: rgba(212, 175, 55, 0.8);
+    background: rgba(29, 26, 60, 0.9);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+}
+.option-card.is-active::after {
+    content: '\f00c';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    position: absolute;
+    top: -8px; right: -8px;
+    width: 20px; height: 20px;
+    border-radius: 9999px;
+    background: #d4af37;
+    color: #070512;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.count-badge {
+    font-size: 10px;
+    padding: 1px 8px;
+    border-radius: 9999px;
+    background: rgba(212, 175, 55, 0.15);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    color: #f3e5ab;
+}
+
+.pos-chip {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    background: #14112B;
+    border: 1px solid #3D3875;
+    color: #cbd5e1;
+    cursor: help;
+}
+.pos-chip b { color: #e6ca65; margin-right: 3px; }
+
+.cat-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0.6rem 0.4rem;
+    border-radius: 0.6rem;
+    border: 1px solid #2A2654;
+    background: rgba(29, 26, 60, 0.4);
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+.cat-btn:hover { border-color: rgba(212, 175, 55, 0.45); }
+.cat-btn.is-active {
+    border-color: rgba(212, 175, 55, 0.8);
+    background: rgba(212, 175, 55, 0.18);
+    color: #f8eebe;
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+}
+
+.preset-chip {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    border: 1px dashed rgba(212, 175, 55, 0.4);
+    color: #f3e5ab;
+    background: transparent;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.preset-chip:hover { background: rgba(212, 175, 55, 0.15); border-style: solid; }
+
+.option-title { font-size: 11px; color: #94a3b8; margin-bottom: 6px; }
+.option-title i { color: #e6ca65; margin-right: 3px; }
+.segmented {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 0.6rem;
+    background: #070512;
+    border: 1px solid #2A2654;
+}
+.seg-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 6px 4px;
+    border-radius: 0.45rem;
+    color: #94a3b8;
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.seg-btn:hover { color: #f3e5ab; }
+.seg-btn.is-active {
+    background: rgba(212, 175, 55, 0.2);
+    border-color: rgba(212, 175, 55, 0.6);
+    color: #f8eebe;
+    font-weight: 700;
+}
+#library-tabs .seg-btn { flex: 0 0 auto; border-color: #2A2654; }
+#library-tabs .seg-btn.is-active { border-color: rgba(212, 175, 55, 0.6); }
+
+/* ==================== 공통 버튼 ==================== */
+.ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 12px;
+    color: #cbd5e1;
+    background: rgba(20, 17, 43, 0.85);
+    border: 1px solid #3D3875;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.ctrl-btn:hover:not(:disabled) { border-color: #e6ca65; color: #f8eebe; }
+.ctrl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.mini-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 9999px;
+    font-size: 10.5px;
+    color: #f3e5ab;
+    background: rgba(212, 175, 55, 0.12);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    cursor: pointer;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+.mini-btn:hover { background: rgba(212, 175, 55, 0.25); border-color: #e6ca65; }
+
+/* ==================== STEP 2 : 카드 뽑기 ==================== */
+.progress-track { height: 6px; border-radius: 9999px; background: #070512; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 9999px; background: linear-gradient(90deg, #aa8c2c, #f3e5ab); transition: width 0.4s ease; }
+
+.slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 64px;
+}
+.slot-card {
+    position: relative;
+    width: 44px; height: 70px;
+    border-radius: 6px;
+    border: 1.5px dashed #3D3875;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+.slot-num { font-size: 13px; font-weight: 700; color: #5852A3; }
+.slot-title {
+    margin-top: 4px;
+    font-size: 10px;
+    line-height: 1.2;
+    color: #94a3b8;
+    text-align: center;
+    word-break: keep-all;
+}
+.slot.is-current .slot-card {
+    border: 1.5px solid #e6ca65;
+    box-shadow: 0 0 14px rgba(230, 202, 101, 0.5);
+    animation: slotPulse 1.4s infinite ease-in-out;
+}
+.slot.is-current .slot-num, .slot.is-current .slot-title { color: #f8eebe; }
+.slot.is-filled .slot-card { border: 1.5px solid #d4af37; }
+.slot.is-filled .slot-title { color: #f3e5ab; }
+.slot-check {
+    position: absolute;
+    right: 2px; bottom: 2px;
+    width: 16px; height: 16px;
+    border-radius: 9999px;
+    background: #d4af37;
+    color: #070512;
+    font-size: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+@keyframes slotPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+}
+
+.deck-grid {
+    display: grid;
+    gap: 6px;
+    grid-template-columns: repeat(auto-fill, minmax(var(--card-min, 46px), 1fr));
+    justify-items: center;
+}
+.deck-grid[data-size="small"] { --card-min: 70px; gap: 10px; }
+@media (min-width: 640px) {
+    .deck-grid { --card-min: 58px; gap: 8px; }
+    .deck-grid[data-size="small"] { --card-min: 92px; gap: 14px; }
+}
+
+.deck-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3.3;
+    border-radius: 6px;
+    border: 1.5px solid rgba(212, 175, 55, 0.55);
+    overflow: hidden;
+    cursor: pointer;
+    background: #14112B;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.3s ease, border-color 0.2s ease;
+    animation: dealIn 0.45s ease both;
+}
+.deck-card:hover:not(.is-picked) {
+    transform: translateY(-6px) scale(1.07);
+    z-index: 5;
+    border-color: #f8eebe;
+    box-shadow: 0 10px 24px rgba(212, 175, 55, 0.55);
+}
+.deck-card:focus-visible { outline: 2px solid #f3e5ab; outline-offset: 2px; }
+.deck-card.is-picked {
+    opacity: 0.25;
+    transform: scale(0.92);
+    cursor: default;
+    border-color: #d4af37;
+}
+.pick-badge {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: #f8eebe;
+    text-shadow: 0 0 8px rgba(0,0,0,0.9);
+}
+.deck-card.is-picked .pick-badge { display: flex; }
+.deck-grid.is-complete .deck-card:not(.is-picked) { opacity: 0.45; pointer-events: none; filter: grayscale(0.4); }
+
+@keyframes dealIn {
+    from { opacity: 0; transform: translateY(-18px) rotate(-6deg) scale(0.9); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ==================== STEP 3 : 결과 ==================== */
+.result-tile {
+    background: rgba(20, 17, 43, 0.8);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 1rem;
+    padding: 0.9rem 0.6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+}
+.pos-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Gowun Batang', serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: #f3e5ab;
+    padding: 3px 12px 3px 4px;
+    border-radius: 9999px;
+    background: #0B091A;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+}
+.pos-num {
+    width: 18px; height: 18px;
+    border-radius: 9999px;
+    background: #d4af37;
+    color: #070512;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.tile-meta { min-height: 56px; width: 100%; }
+.orient-badge {
+    font-size: 10.5px;
+    padding: 1px 9px;
+    border-radius: 9999px;
+    border: 1px solid;
+}
+.orient-badge.is-up  { color: #34d399; background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); }
+.orient-badge.is-rev { color: #fbbf24; background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); }
+.suit-badge {
+    font-size: 10.5px;
+    padding: 1px 9px;
+    border-radius: 9999px;
+    border: 1px solid;
+}
+.kw-chip {
+    font-size: 10px;
+    padding: 1px 8px;
+    border-radius: 9999px;
+    color: #cbd5e1;
+    background: rgba(11, 9, 26, 0.9);
+    border: 1px solid #1D1A3C;
+}
+
+.energy-track { height: 10px; border-radius: 9999px; background: #070512; overflow: hidden; border: 1px solid #2A2654; }
+.energy-fill { height: 100%; border-radius: 9999px; background: linear-gradient(90deg, #f59e0b, #e6ca65, #34d399); }
+
+.yesno-card {
+    text-align: center;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid;
+    backdrop-filter: blur(6px);
+}
+.yesno-card.is-yes   { color: #6ee7b7; border-color: rgba(52,211,153,0.5); background: rgba(16,185,129,0.08); box-shadow: 0 0 30px rgba(52,211,153,0.15); }
+.yesno-card.is-no    { color: #fda4af; border-color: rgba(251,113,133,0.5); background: rgba(244,63,94,0.08); box-shadow: 0 0 30px rgba(251,113,133,0.15); }
+.yesno-card.is-maybe { color: #f3e5ab; border-color: rgba(212,175,55,0.5); background: rgba(212,175,55,0.08); }
+
+/* ==================== 카드 도감 ==================== */
+.lib-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+}
+.lib-thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3.4;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1.5px solid rgba(212, 175, 55, 0.35);
+    transition: 0.2s;
+}
+.lib-card:hover .lib-thumb { border-color: #f3e5ab; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(212,175,55,0.35); }
+.lib-card.is-active .lib-thumb { border-color: #e6ca65; box-shadow: 0 0 0 2px #e6ca65; }
+.lib-name { font-size: 10px; line-height: 1.2; color: #cbd5e1; text-align: center; word-break: keep-all; }
+.lib-detail-card {
+    position: relative;
+    width: 150px; height: 255px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid #e6ca65;
+    box-shadow: 0 0 24px rgba(212,175,55,0.3);
+}
+
+/* ==================== 토스트 ==================== */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 20px);
+    padding: 10px 18px;
+    border-radius: 9999px;
+    font-size: 12px;
+    color: #f8eebe;
+    background: rgba(20, 17, 43, 0.95);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s ease;
+    z-index: 100;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 움직임 줄이기 설정을 켠 사용자 배려 */
+@media (prefers-reduced-motion: reduce) {
+    .star, .deck-card, .slot.is-current .slot-card { animation: none; }
+    .card-inner, .card-art { transition: none; }
+}

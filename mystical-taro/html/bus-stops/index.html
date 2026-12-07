@@ -1,0 +1,118 @@
+<!DOCTYPE html> <!-- HTML5 문서임을 브라우저에 알립니다. -->
+<html lang="ko"> <!-- 페이지의 기본 언어를 한국어로 설정합니다. -->
+<head> <!-- 문서 정보와 디자인 파일을 설정합니다. -->
+  <meta charset="UTF-8"> <!-- 한글이 깨지지 않도록 문자 인코딩을 지정합니다. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 모바일 화면 너비에 맞춥니다. -->
+  <meta name="theme-color" content="#123c2d"> <!-- 모바일 브라우저 상단 색상을 지정합니다. -->
+  <meta name="description" content="정류소를 검색해 경기도 버스 도착 정보를 확인하세요."> <!-- 검색 결과 설명을 제공합니다. -->
+  <title>경기버스 도착정보</title> <!-- 브라우저 탭 제목을 설정합니다. -->
+  <link rel="stylesheet" href="css/style.css"> <!-- 화면 디자인 파일을 불러옵니다. -->
+  <script src="config.js" defer></script> <!-- API 주소와 인증키 설정을 불러옵니다. -->
+  <script src="js/app.js" defer></script> <!-- 검색과 도착 정보 조회 기능을 불러옵니다. -->
+</head> <!-- 문서 설정을 마칩니다. -->
+<body> <!-- 화면에 표시할 콘텐츠를 시작합니다. -->
+  <div class="page-shell"> <!-- 페이지 전체의 너비와 여백을 관리합니다. -->
+    <header class="topbar"> <!-- 서비스 이름과 실시간 상태를 표시합니다. -->
+      <a class="brand" href="#" aria-label="경기버스 도착정보 홈"> <!-- 서비스 홈으로 이동하는 브랜드 영역입니다. -->
+        <span class="brand-icon" aria-hidden="true"> <!-- 경기버스 브랜드를 나타내는 아이콘입니다. -->
+          <svg viewBox="0 0 24 24" focusable="false"> <!-- 버스 모양을 간결한 선으로 그립니다. -->
+            <path d="M5 16V6.8C5 5.25 6.25 4 7.8 4h8.4C17.75 4 19 5.25 19 6.8V16" /> <!-- 버스 지붕과 차체를 그립니다. -->
+            <path d="M5 10h14M5 15h14M7 19h.01M17 19h.01M7 16v3m10-3v3" /> <!-- 창문, 바퀴, 차체 아래쪽을 그립니다. -->
+            <circle cx="7" cy="19" r="1.5" /> <!-- 왼쪽 바퀴를 그립니다. -->
+            <circle cx="17" cy="19" r="1.5" /> <!-- 오른쪽 바퀴를 그립니다. -->
+          </svg> <!-- 버스 아이콘 그림을 마칩니다. -->
+        </span> <!-- 브랜드 아이콘을 마칩니다. -->
+        <span class="brand-name">경기버스<span> 도착정보</span></span> <!-- 서비스 이름을 보여줍니다. -->
+      </a> <!-- 브랜드 영역을 마칩니다. -->
+      <span class="live-label"><span class="live-dot"></span> 실시간 정보</span> <!-- 실시간 조회 서비스임을 표시합니다. -->
+    </header> <!-- 상단 영역을 마칩니다. -->
+
+    <main> <!-- 페이지의 핵심 콘텐츠를 시작합니다. -->
+      <section class="intro" aria-labelledby="page-title"> <!-- 페이지 설명과 제목을 묶습니다. -->
+        <div class="intro-copy-block"> <!-- 히어로 제목과 설명을 한쪽에 모읍니다. -->
+          <p class="eyebrow">GYEONGGI BUS · LIVE ARRIVAL</p> <!-- 서비스의 실시간 버스 정보를 강조합니다. -->
+          <h1 id="page-title">버스 도착 정보를<br><span>한눈에 확인하세요</span></h1> <!-- 페이지의 주요 제목입니다. -->
+          <p class="intro-copy">정류소 이름이나 정류소 ID로 지금 오는 버스를 찾아보세요.</p> <!-- 이용 방법을 안내합니다. -->
+        </div> <!-- 히어로 문구 묶음을 마칩니다. -->
+        <div class="hero-art" aria-hidden="true"> <!-- 버스 이동 경로를 표현하는 장식 영역입니다. -->
+          <div class="hero-orbit orbit-one"></div> <!-- 배경에 첫 번째 장식 원을 그립니다. -->
+          <div class="hero-orbit orbit-two"></div> <!-- 배경에 두 번째 장식 원을 그립니다. -->
+          <div class="route-map"> <!-- 정류장 사이의 이동 경로를 표현합니다. -->
+            <span class="route-stop stop-one"></span> <!-- 첫 번째 정류장 표시입니다. -->
+            <span class="route-stop stop-two"></span> <!-- 두 번째 정류장 표시입니다. -->
+            <span class="route-stop stop-three"></span> <!-- 세 번째 정류장 표시입니다. -->
+            <span class="route-bus"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 16V6.8C5 5.25 6.25 4 7.8 4h8.4C17.75 4 19 5.25 19 6.8V16M5 10h14M5 15h14M7 19h.01M17 19h.01" /></svg></span> <!-- 이동 중인 버스를 표시합니다. -->
+          </div> <!-- 노선 경로 장식을 마칩니다. -->
+          <div class="hero-art-label"><span>LIVE TRACKING</span><strong>지금, 가장 가까운 버스</strong></div> <!-- 실시간 위치 안내를 장식합니다. -->
+        </div> <!-- 장식 영역을 마칩니다. -->
+      </section> <!-- 소개 영역을 마칩니다. -->
+
+      <section class="search-panel" aria-label="정류소 조회"> <!-- 정류소 검색과 ID 입력 기능을 제공합니다. -->
+        <div class="search-tabs" role="tablist" aria-label="정류소 검색 방법"> <!-- 두 조회 방법의 탭을 제공합니다. -->
+          <button class="search-tab is-active" id="name-tab" type="button" role="tab" aria-selected="true" aria-controls="name-panel">정류소 이름 검색</button> <!-- 이름 검색 탭입니다. -->
+          <button class="search-tab" id="id-tab" type="button" role="tab" aria-selected="false" aria-controls="id-panel">정류소 ID 입력</button> <!-- ID 직접 입력 탭입니다. -->
+        </div> <!-- 탭 목록을 마칩니다. -->
+
+        <div class="tab-panel" id="name-panel" role="tabpanel" aria-labelledby="name-tab"> <!-- 정류소 이름으로 검색합니다. -->
+          <form class="search-form" id="station-search-form"> <!-- 정류소 이름 검색 폼입니다. -->
+            <label class="sr-only" for="station-name-input">정류소 이름</label> <!-- 스크린 리더용 입력 설명입니다. -->
+            <span class="search-icon" aria-hidden="true">⌕</span> <!-- 입력창의 검색 아이콘입니다. -->
+            <input id="station-name-input" name="keyword" type="search" placeholder="정류소 이름을 입력하세요" autocomplete="off" required> <!-- 검색할 정류소 이름을 입력합니다. -->
+            <button class="primary-button search-button" type="submit">정류소 검색</button> <!-- 정류소 검색을 시작합니다. -->
+          </form> <!-- 이름 검색 폼을 마칩니다. -->
+          <div class="station-results" id="station-results" aria-live="polite"></div> <!-- 검색된 정류소 선택 목록을 표시합니다. -->
+        </div> <!-- 이름 검색 패널을 마칩니다. -->
+
+        <div class="tab-panel" id="id-panel" role="tabpanel" aria-labelledby="id-tab" hidden> <!-- 정류소 ID를 직접 입력합니다. -->
+          <form class="search-form id-form" id="station-id-form"> <!-- 정류소 ID 조회 폼입니다. -->
+            <label class="sr-only" for="station-id-input">정류소 ID</label> <!-- 스크린 리더용 입력 설명입니다. -->
+            <span class="id-prefix" aria-hidden="true">ID</span> <!-- 정류소 ID 입력창임을 알려줍니다. -->
+            <input id="station-id-input" name="stationId" type="text" inputmode="numeric" placeholder="정류소 ID를 입력하세요" pattern="[0-9]+" required> <!-- 조회할 정류소 ID를 입력합니다. -->
+            <button class="primary-button search-button" type="submit">도착 정보 조회</button> <!-- 입력한 ID의 버스 도착 정보를 조회합니다. -->
+          </form> <!-- ID 조회 폼을 마칩니다. -->
+          <p class="field-hint">숫자로 된 정류소 ID를 입력해 주세요.</p> <!-- 정류소 ID 입력 방법을 설명합니다. -->
+        </div> <!-- ID 입력 패널을 마칩니다. -->
+      </section> <!-- 검색 패널을 마칩니다. -->
+
+      <section class="examples" aria-labelledby="examples-title"> <!-- 빠른 테스트용 예시 ID 버튼을 제공합니다. -->
+        <div class="examples-heading"> <!-- 예시 영역 제목과 보충 설명을 묶습니다. -->
+          <h2 id="examples-title">빠른 조회</h2> <!-- 예시 버튼 묶음의 제목입니다. -->
+          <span>예시 정류소 ID</span> <!-- 예시 버튼이 ID임을 설명합니다. -->
+        </div> <!-- 예시 영역 제목을 마칩니다. -->
+        <div class="example-list"> <!-- 예시 정류소 버튼들을 가로로 배치합니다. -->
+          <button class="example-button" type="button" data-station-id="200000001">예시 1 <span>200000001</span></button> <!-- 예시 ID를 입력하고 조회합니다. -->
+          <button class="example-button" type="button" data-station-id="200000002">예시 2 <span>200000002</span></button> <!-- 예시 ID를 입력하고 조회합니다. -->
+          <button class="example-button" type="button" data-station-id="200000003">예시 3 <span>200000003</span></button> <!-- 예시 ID를 입력하고 조회합니다. -->
+        </div> <!-- 예시 버튼 목록을 마칩니다. -->
+      </section> <!-- 빠른 조회 영역을 마칩니다. -->
+
+      <section class="arrival-section" aria-labelledby="arrival-title"> <!-- 도착 정보 상태와 결과 목록을 표시합니다. -->
+        <div class="arrival-heading"> <!-- 선택 정류소와 새로고침 기능을 보여줍니다. -->
+          <div> <!-- 정류소 정보 텍스트를 묶습니다. -->
+            <p class="section-kicker">BUS ARRIVALS</p> <!-- 도착 정보를 나타내는 작은 제목입니다. -->
+            <h2 id="arrival-title">정류소를 선택해 주세요</h2> <!-- 선택된 정류소 이름 또는 기본 안내를 표시합니다. -->
+            <p class="station-meta" id="station-meta"></p> <!-- 선택된 정류소 ID와 지역을 표시합니다. -->
+          </div> <!-- 정류소 제목 영역을 마칩니다. -->
+          <div class="refresh-controls"> <!-- 자동 새로고침과 수동 새로고침을 제공합니다. -->
+            <label class="auto-refresh"><input id="auto-refresh" type="checkbox"> 30초 자동 새로고침</label> <!-- 자동 새로고침 여부를 선택합니다. -->
+            <button class="refresh-button" id="refresh-button" type="button" disabled><span aria-hidden="true">↻</span> 새로고침</button> <!-- 선택한 정류소를 즉시 다시 조회합니다. -->
+          </div> <!-- 새로고침 컨트롤을 마칩니다. -->
+        </div> <!-- 도착 정보 제목 영역을 마칩니다. -->
+
+        <div class="status-box" id="status-box" role="status" aria-live="polite"> <!-- 로딩, 오류, 빈 결과 메시지를 표시합니다. -->
+          <span class="status-icon" aria-hidden="true">⌖</span> <!-- 상태를 설명하는 아이콘입니다. -->
+          <p id="status-message">정류소 이름을 검색하거나 정류소 ID를 입력해 주세요.</p> <!-- 현재 조회 상태를 안내합니다. -->
+        </div> <!-- 상태 메시지 영역을 마칩니다. -->
+
+        <div class="arrival-list" id="arrival-list" aria-live="polite"></div> <!-- 버스별 도착 정보를 카드로 표시합니다. -->
+        <p class="last-updated" id="last-updated"></p> <!-- 마지막으로 조회한 시각을 표시합니다. -->
+      </section> <!-- 도착 정보 영역을 마칩니다. -->
+    </main> <!-- 핵심 콘텐츠를 마칩니다. -->
+
+    <footer class="footer"> <!-- 정보 제공처와 사용상 주의사항을 표시합니다. -->
+      <p>경기버스정보 API를 이용한 실시간 조회 서비스입니다.</p> <!-- 데이터 제공처를 설명합니다. -->
+      <p>도착 예정 정보는 교통 상황에 따라 실제와 다를 수 있습니다.</p> <!-- 도착 정보가 변동될 수 있음을 안내합니다. -->
+    </footer> <!-- 페이지 하단을 마칩니다. -->
+  </div> <!-- 페이지 전체 컨테이너를 마칩니다. -->
+</body> <!-- 화면 콘텐츠를 마칩니다. -->
+</html> <!-- HTML 문서를 마칩니다. -->

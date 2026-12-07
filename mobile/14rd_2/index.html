@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- 문서 종류를 HTML5로 지정하고, 언어를 한국어로 설정합니다 -->
+<html lang="ko">
+<head>
+  <!-- 글자가 깨지지 않도록 UTF-8 인코딩을 사용합니다 -->
+  <meta charset="UTF-8" />
+  <!-- 모바일에서도 화면 크기에 맞게 보이도록 설정합니다 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 브라우저 탭에 표시될 제목 -->
+  <title>대한민국 구석구석 · 관광정보 탐색</title>
+  <!-- 검색엔진과 공유 미리보기에 쓰이는 설명 -->
+  <meta name="description" content="한국관광공사 TourAPI로 전국의 관광지, 축제, 맛집, 숙박 정보를 찾아보세요." />
+
+  <!-- 읽기 편한 한글 글꼴(Pretendard)을 불러옵니다 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+  <!-- 이 사이트의 모양을 담당하는 CSS 파일 -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ================= 상단 메뉴 바 ================= -->
+  <header class="상단바">
+    <div class="상단바안쪽">
+      <!-- 로고: 누르면 첫 화면으로 돌아갑니다 -->
+      <a class="로고" href="#" id="로고버튼" aria-label="처음으로">
+        <span class="로고표시">K</span>
+        <span class="로고글자">대한민국 구석구석</span>
+      </a>
+      <!-- 찜한 장소만 모아보는 버튼 -->
+      <button class="찜모아보기버튼" id="찜모아보기버튼" type="button">
+        <span>♥ 내가 찜한 곳</span>
+        <!-- 찜한 개수가 여기에 표시됩니다 -->
+        <span class="찜개수" id="찜개수">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= 첫 화면 소개 영역 ================= -->
+  <section class="소개영역">
+    <div class="소개안쪽">
+      <p class="소개작은글씨">KOREA TOURISM EXPLORER</p>
+      <h1 class="소개제목">어디로 떠나볼까요?<br /><em>우리나라 곳곳의 이야기</em>를 찾아보세요</h1>
+      <!-- 검색어를 입력하는 폼 -->
+      <form class="검색폼" id="검색폼" role="search">
+        <input class="검색입력칸" id="검색입력칸" type="search"
+               placeholder="예) 경복궁, 해운대, 벚꽃 축제" autocomplete="off" />
+        <button class="검색버튼" type="submit">검색</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= 메인 내용 ================= -->
+  <main class="본문">
+
+    <!-- 조건 선택 영역 (지역 / 분류 / 정렬) -->
+    <section class="조건영역" aria-label="조회 조건">
+      <!-- 지역 선택 버튼들이 JS로 여기에 만들어집니다 -->
+      <div class="조건줄">
+        <h2 class="조건제목">지역</h2>
+        <div class="칩묶음" id="지역버튼묶음"></div>
+      </div>
+      <!-- 분류 선택 버튼들이 JS로 여기에 만들어집니다 -->
+      <div class="조건줄">
+        <h2 class="조건제목">분류</h2>
+        <div class="칩묶음" id="분류버튼묶음"></div>
+      </div>
+    </section>
+
+    <!-- 결과 제목 + 정렬 선택 -->
+    <div class="결과머리">
+      <!-- 현재 어떤 조건으로 보고 있는지 알려주는 글 -->
+      <h2 class="결과제목" id="결과제목">전국 관광정보</h2>
+      <label class="정렬영역">
+        <span>정렬</span>
+        <select id="정렬선택칸"></select>
+      </label>
+    </div>
+
+    <!-- 카드 목록이 들어가는 곳 -->
+    <section class="카드목록" id="카드목록" aria-live="polite"></section>
+
+    <!-- 결과 없음 / 오류 메시지가 들어가는 곳 -->
+    <div class="안내상자" id="안내상자" hidden></div>
+
+    <!-- 더 불러오기 버튼 -->
+    <div class="더보기영역">
+      <button class="더보기버튼" id="더보기버튼" type="button" hidden>더 보기</button>
+    </div>
+  </main>
+
+  <!-- ================= 하단 정보 ================= -->
+  <footer class="하단">
+    <p>데이터 출처 · 한국관광공사 국문 관광정보 서비스(TourAPI)</p>
+    <p class="하단작은글씨">14rd_2 · 학습용 프로젝트</p>
+  </footer>
+
+  <!-- ================= 상세 보기 창(모달) ================= -->
+  <div class="모달배경" id="모달배경" hidden>
+    <article class="모달창" role="dialog" aria-modal="true" aria-labelledby="모달제목">
+      <!-- 닫기 버튼 -->
+      <button class="모달닫기" id="모달닫기" type="button" aria-label="닫기">✕</button>
+      <!-- 큰 사진과 작은 사진들 -->
+      <div class="모달사진영역">
+        <img class="모달큰사진" id="모달큰사진" alt="" />
+        <div class="모달작은사진줄" id="모달작은사진줄"></div>
+      </div>
+      <!-- 글 내용 -->
+      <div class="모달내용">
+        <p class="모달분류" id="모달분류"></p>
+        <h2 class="모달제목" id="모달제목"></h2>
+        <!-- 주소, 전화 같은 정보 목록 -->
+        <dl class="정보목록" id="정보목록"></dl>
+        <!-- 장소 소개 글 -->
+        <p class="모달소개" id="모달소개"></p>
+        <!-- 아래 버튼들 -->
+        <div class="모달버튼줄">
+          <button class="찜버튼" id="모달찜버튼" type="button">♡ 찜하기</button>
+          <a class="링크버튼" id="모달지도링크" target="_blank" rel="noopener">지도에서 보기</a>
+          <a class="링크버튼" id="모달홈페이지링크" target="_blank" rel="noopener" hidden>홈페이지</a>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- 설정 파일을 먼저 불러와야 js/app.js 에서 설정 값을 쓸 수 있습니다 -->
+  <script src="config.js"></script>
+  <!-- 실제 동작을 담당하는 자바스크립트 파일 -->
+  <script src="js/app.js"></script>
+</body>
+</html>

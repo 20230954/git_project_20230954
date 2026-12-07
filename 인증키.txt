@@ -1,0 +1,6 @@
+데이터포맷
+JSON+XML
+End Point
+https://apis.data.go.kr/6410000/busarrivalservice/v2
+일반 인증키
+cf0aac0f4a140d89499bd85adb097682d1bca3b2b5edc225f46e523728260ca1

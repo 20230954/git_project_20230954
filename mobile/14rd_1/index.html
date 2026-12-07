@@ -1,0 +1,154 @@
+<!doctype html>
+<!-- 문서의 기본 언어를 한국어로 지정합니다. -->
+<html lang="ko">
+<!-- 페이지의 문자 인코딩, 반응형 설정, 스타일과 제목을 지정합니다. -->
+<head>
+  <!-- 한글이 깨지지 않도록 UTF-8 인코딩을 사용합니다. -->
+  <meta charset="utf-8">
+  <!-- 모바일 기기에서도 화면 너비에 맞게 표시합니다. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 검색 엔진과 공유 미리보기에 사용할 페이지 설명입니다. -->
+  <meta name="description" content="한국관광공사 관광정보로 국내 여행지를 찾고 나만의 여행 목록을 만들어 보세요.">
+  <!-- 브라우저 탭에 표시할 서비스 이름입니다. -->
+  <title>다음, 한국 | 국내 여행 발견하기</title>
+  <!-- 한 개의 CSS 파일에서 페이지의 전체 디자인을 불러옵니다. -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<!-- 사용자가 화면에서 확인하는 페이지 본문입니다. -->
+<body>
+  <!-- 키보드 사용자가 주요 콘텐츠로 바로 이동할 수 있게 합니다. -->
+  <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+  <!-- 상단 브랜드와 페이지 내 이동 메뉴를 표시합니다. -->
+  <header class="site-header">
+    <!-- 헤더 요소를 한 줄에 정렬하는 내부 컨테이너입니다. -->
+    <div class="header-inner page-width">
+      <!-- 브랜드를 누르면 페이지 맨 위로 이동합니다. -->
+      <a class="brand" href="#" aria-label="다음, 한국 홈">
+        <!-- 로고의 추상적인 여행 나침반 모양입니다. -->
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <!-- 서비스 이름과 영문 태그라인을 표시합니다. -->
+        <span class="brand-copy"><strong>다음, 한국</strong><small>FIND YOUR NEXT PLACE</small></span>
+      </a>
+      <!-- 페이지의 주요 영역으로 이동하는 메뉴입니다. -->
+      <nav class="main-nav" aria-label="주요 메뉴">
+        <a class="nav-link nav-link-active" href="#destinations">여행지 찾기</a>
+        <a class="nav-link" id="saved-nav-link" href="#destinations">저장한 여행</a>
+      </nav>
+      <!-- 관광공사 데이터 출처를 새 창에서 확인할 수 있습니다. -->
+      <a class="header-source" href="https://korean.visitkorea.or.kr/" target="_blank" rel="noopener noreferrer">한국관광공사 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <!-- 검색과 관광지 목록의 메인 콘텐츠입니다. -->
+  <main id="main-content">
+    <!-- 여행의 영감을 주는 첫 화면과 검색 영역입니다. -->
+    <section class="hero page-width" aria-labelledby="hero-title">
+      <!-- 큰 제목과 소개 문구를 담는 영역입니다. -->
+      <div class="hero-copy">
+        <!-- 서비스 주제를 소개하는 작은 상단 문구입니다. -->
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> A JOURNEY, MADE FOR YOU</p>
+        <!-- 서비스가 제공하는 핵심 경험을 제목으로 보여줍니다. -->
+        <h1 id="hero-title">익숙한 하루를 벗어나<br><span>새로운 한국을 만나보세요.</span></h1>
+        <!-- 관광공사 공식 정보로 전국의 여행지를 탐색할 수 있음을 알립니다. -->
+        <p class="hero-description">지도 위에 펼쳐진 수많은 이야기 중<br class="desktop-break"> 이번 주말, 당신의 다음 장면을 찾아보세요.</p>
+        <!-- API를 통해 불러온 데이터의 상태와 출처를 표시합니다. -->
+        <p class="source-note"><span class="source-check" aria-hidden="true">✓</span><span id="source-note">한국관광공사 국문 관광정보 · 실시간 연결 준비 중</span></p>
+      </div>
+      <!-- 여행지 사진과 장식 문구를 겹쳐 보여주는 시각 영역입니다. -->
+      <div class="hero-visual" role="img" aria-label="푸른 산과 자연 풍경">
+        <!-- 사진 위의 감성적인 한 줄 문구입니다. -->
+        <div class="hero-stamp"><span>대한민국</span><strong>어디든<br>좋은 날</strong><small>YOUR NEXT<br>STORY STARTS HERE</small></div>
+        <!-- 이미지 하단에 여행 테마를 표시합니다. -->
+        <div class="hero-image-caption"><span>01 — 17</span><span>천천히, 깊게 여행하기</span></div>
+      </div>
+      <!-- 전국 어디든 검색할 수 있는 키워드 입력 폼입니다. -->
+      <form class="search-panel" id="search-form" role="search">
+        <!-- 검색어 입력창과 검색 버튼을 묶습니다. -->
+        <label class="search-field" for="search-input">
+          <span class="search-symbol" aria-hidden="true"></span>
+          <span class="search-field-copy"><span>어디로 떠나고 싶으세요?</span><input id="search-input" type="search" placeholder="여행지, 지역, 키워드 검색" autocomplete="off"></span>
+        </label>
+        <!-- 전국 또는 특정 시·도를 고르는 필터입니다. -->
+        <label class="region-field" for="region-filter">
+          <span class="field-label">지역</span>
+          <select id="region-filter" aria-label="여행 지역 선택">
+            <option value="">전국 어디든</option>
+            <option value="1">서울</option><option value="2">인천</option><option value="3">대전</option><option value="4">대구</option>
+            <option value="5">광주</option><option value="6">부산</option><option value="7">울산</option><option value="8">세종</option>
+            <option value="31">경기</option><option value="32">강원</option><option value="33">충북</option><option value="34">충남</option>
+            <option value="35">경북</option><option value="36">경남</option><option value="37">전북</option><option value="38">전남</option><option value="39">제주</option>
+          </select>
+        </label>
+        <!-- 사용자가 선택한 검색 조건을 적용합니다. -->
+        <button class="search-button" type="submit"><span class="search-button-icon" aria-hidden="true"></span><span>여행지 찾기</span></button>
+      </form>
+      <!-- 주요 검색 키워드를 빠르게 선택할 수 있는 제안 목록입니다. -->
+      <div class="trending-searches" aria-label="인기 검색어">
+        <span>지금 많이 찾는 곳</span>
+        <button type="button" class="keyword-chip" data-keyword="제주"># 제주</button>
+        <button type="button" class="keyword-chip" data-keyword="바다"># 바다</button>
+        <button type="button" class="keyword-chip" data-keyword="산책"># 산책</button>
+        <button type="button" class="keyword-chip" data-keyword="가족"># 가족 여행</button>
+      </div>
+    </section>
+    <!-- API 결과를 검색하고 유형별로 살펴보는 탐색 영역입니다. -->
+    <section class="destinations page-width" id="destinations" aria-labelledby="destinations-title">
+      <!-- 목록 제목과 현재 검색 결과 요약을 표시합니다. -->
+      <div class="section-heading">
+        <div>
+          <!-- 콘텐츠의 영문 분류 라벨입니다. -->
+          <p class="eyebrow eyebrow-muted">THE KOREA EDIT</p>
+          <!-- 여행지 목록의 제목입니다. -->
+          <h2 id="destinations-title">오늘의 여행 발견</h2>
+        </div>
+        <!-- 현재 조건에 맞는 여행지 개수를 표시합니다. -->
+        <p class="results-summary"><strong id="results-count">—</strong><span>개의 장소를 발견했어요</span></p>
+      </div>
+      <!-- 관광 콘텐츠 유형을 선택하는 필터 버튼입니다. -->
+      <div class="category-row" role="group" aria-label="여행지 유형 선택">
+        <button class="category-button category-active" type="button" data-category="">전체</button>
+        <button class="category-button" type="button" data-category="12">자연·명소</button>
+        <button class="category-button" type="button" data-category="14">문화·역사</button>
+        <button class="category-button" type="button" data-category="15">축제·행사</button>
+        <button class="category-button" type="button" data-category="25">여행 코스</button>
+        <button class="category-button" type="button" data-category="28">레저·체험</button>
+        <button class="category-button" type="button" data-category="39">맛집</button>
+        <button class="category-button saved-filter" id="saved-filter" type="button"><span aria-hidden="true">♡</span> 저장한 곳 <span class="saved-count" id="saved-count">0</span></button>
+      </div>
+      <!-- 검색 결과 카드와 빈 결과 안내를 담는 목록입니다. -->
+      <div class="destination-grid" id="destination-grid" aria-live="polite" aria-busy="true"></div>
+      <!-- 검색 결과가 비어 있을 때 다른 검색 방법을 안내합니다. -->
+      <div class="empty-state" id="empty-state" hidden>
+        <span class="empty-illustration" aria-hidden="true">⌕</span>
+        <h3>아직 발견된 장소가 없어요</h3>
+        <p>다른 키워드나 지역을 선택해 다시 찾아보세요.</p>
+        <button class="text-button" id="clear-filters" type="button">검색 조건 초기화 <span aria-hidden="true">↗</span></button>
+      </div>
+      <!-- API의 다음 페이지를 불러오는 버튼입니다. -->
+      <div class="load-more-wrap"><button class="load-more-button" id="load-more" type="button" hidden>여행지 더 보기 <span aria-hidden="true">↓</span></button></div>
+      <!-- 데이터 요청 오류와 진행 상태를 스크린 리더에도 알립니다. -->
+      <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
+    </section>
+    <!-- 저장한 장소 목록으로 이동할 수 있는 앵커 위치입니다. -->
+    <section class="saved-anchor page-width" id="saved" aria-label="저장한 여행 안내">
+      <span class="saved-anchor-mark" aria-hidden="true">✳</span>
+      <p>마음에 드는 곳은 <strong>♡</strong> 눌러 저장하고<br class="mobile-break"> 나만의 다음 여행을 만들어 보세요.</p>
+    </section>
+  </main>
+  <!-- 데이터 출처와 서비스 정보를 보여주는 페이지 하단입니다. -->
+  <footer class="site-footer">
+    <!-- 푸터 내용을 가운데 정렬합니다. -->
+    <div class="footer-inner page-width">
+      <!-- 브랜드명과 관광 데이터 출처를 안내합니다. -->
+      <a class="footer-brand" href="#" aria-label="다음, 한국 맨 위로 이동">다음, 한국<span> ®</span></a>
+      <!-- API 키가 브라우저에 공개되는 점과 출처를 알립니다. -->
+      <p>관광정보 제공 <a href="https://www.data.go.kr/" target="_blank" rel="noopener noreferrer">한국관광공사 국문 관광정보 서비스</a> · API 키는 브라우저에서 확인할 수 있으니 사용량 제한을 설정해 주세요.</p>
+      <!-- 개발 시 로컬 HTTP 서버를 이용하도록 안내합니다. -->
+      <span class="footer-note">MADE FOR SLOW TRAVEL · 2026</span>
+    </div>
+  </footer>
+  <!-- API 키 설정을 앱 코드보다 먼저 준비합니다. -->
+  <script src="config.js"></script>
+  <!-- 검색, API 연동, 즐겨찾기, 화면 표시를 처리합니다. -->
+  <script src="js/app.js" defer></script>
+</body>
+</html>

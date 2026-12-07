@@ -1,0 +1,699 @@
+/* 모든 요소의 크기 계산을 예측하기 쉽도록 설정합니다. */
+* { box-sizing: border-box; }
+/* 페이지의 색상, 글꼴, 배경 등 공통 시각 규칙을 설정합니다. */
+:root {
+  /* 텍스트에 사용할 진한 남색 계열입니다. */
+  color: #172b4d;
+  /* 페이지의 기본 글꼴과 한국어 대체 글꼴을 지정합니다. */
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  /* 페이지 배경에서 사용할 차분한 연한 파랑입니다. */
+  background: #f5f8fc;
+  /* 링크와 버튼에 사용할 기본 강조 색상입니다. */
+  --blue: #4778e8;
+  /* 카드와 입력창에 사용할 기본 흰색입니다. */
+  --white: #ffffff;
+  /* 보조 설명에 사용할 회색입니다. */
+  --muted: #71819a;
+  /* 카드 테두리에 사용할 옅은 회색입니다. */
+  --line: #e7edf5;
+}
+/* 문서의 기본 여백과 최소 화면 높이를 설정합니다. */
+body {
+  /* 브라우저가 기본으로 넣는 바깥 여백을 없앱니다. */
+  margin: 0;
+  /* 창 높이만큼 배경이 이어지도록 설정합니다. */
+  min-height: 100vh;
+  /* 은은한 푸른빛을 띠는 페이지 배경을 지정합니다. */
+  background: radial-gradient(ellipse at 50% 0%, #eaf2ff 0, #f5f8fc 48rem);
+}
+/* 페이지 콘텐츠의 최대 너비와 중앙 정렬을 설정합니다. */
+.page-shell {
+  /* 넓은 화면에서 콘텐츠가 지나치게 퍼지지 않게 제한합니다. */
+  width: min(100% - 48px, 1040px);
+  /* 콘텐츠를 화면 가운데에 배치합니다. */
+  margin: 0 auto;
+}
+/* 브랜드와 보조 문구를 가로로 정렬하는 머리글입니다. */
+.site-header {
+  /* 머리글 아이템을 양쪽 끝에 정렬합니다. */
+  display: flex;
+  /* 세로 방향 가운데를 맞춥니다. */
+  align-items: center;
+  /* 두 아이템 사이에 여백을 만듭니다. */
+  justify-content: space-between;
+  /* 상단에 숨 쉴 공간을 둡니다. */
+  padding: 28px 0;
+}
+/* 브랜드 아이콘과 이름의 링크 모양을 정합니다. */
+.brand {
+  /* 아이콘과 이름을 가로로 배치합니다. */
+  display: inline-flex;
+  /* 아이템을 세로 가운데에 맞춥니다. */
+  align-items: center;
+  /* 아이콘과 이름 사이 간격을 정합니다. */
+  gap: 10px;
+  /* 링크 기본 밑줄을 없앱니다. */
+  text-decoration: none;
+  /* 브랜드 글자 색상을 지정합니다. */
+  color: #1d3358;
+  /* 브랜드 이름을 강조합니다. */
+  font-size: 17px;
+  /* 브랜드 이름을 두껍게 표시합니다. */
+  font-weight: 750;
+  /* 자간을 약간 좁혀 단단한 인상을 줍니다. */
+  letter-spacing: -0.5px;
+}
+/* 해 아이콘을 작은 원형 배지로 표현합니다. */
+.brand-mark {
+  /* 원형 배지의 크기를 지정합니다. */
+  width: 34px;
+  /* 원형 배지의 높이를 지정합니다. */
+  height: 34px;
+  /* 내부 아이콘을 가운데에 배치합니다. */
+  display: grid;
+  /* 아이콘을 가로와 세로의 중앙에 놓습니다. */
+  place-items: center;
+  /* 둥근 형태를 만듭니다. */
+  border-radius: 12px;
+  /* 부드러운 노란색 배경을 사용합니다. */
+  background: #fff0c7;
+  /* 아이콘 색상을 진한 주황색으로 지정합니다. */
+  color: #e99b26;
+  /* 아이콘 크기를 읽기 쉽게 설정합니다. */
+  font-size: 19px;
+}
+/* 머리글 오른쪽의 짧은 소개 문구를 꾸밉니다. */
+.header-note {
+  /* 브라우저 기본 문단 여백을 제거합니다. */
+  margin: 0;
+  /* 보조 문구 크기를 설정합니다. */
+  font-size: 13px;
+  /* 보조 문구에 차분한 회색을 사용합니다. */
+  color: var(--muted);
+}
+/* 메인 콘텐츠의 최대 너비와 중앙 정렬을 설정합니다. */
+main {
+  /* 콘텐츠 너비를 제한해 읽기 편하게 유지합니다. */
+  width: min(100%, 700px);
+  /* 메인 콘텐츠를 페이지 가운데로 옮깁니다. */
+  margin: 54px auto 0;
+}
+/* 제목과 설명을 가운데에 모으는 소개 영역입니다. */
+.intro {
+  /* 제목 영역의 텍스트를 중앙 정렬합니다. */
+  text-align: center;
+  /* 다음 검색창과 간격을 확보합니다. */
+  margin-bottom: 32px;
+}
+/* 작은 영문 안내 문구를 강조 색으로 표시합니다. */
+.eyebrow {
+  /* 기본 문단 여백을 제거합니다. */
+  margin: 0 0 12px;
+  /* 작고 또렷한 글자 크기를 지정합니다. */
+  font-size: 11px;
+  /* 강조 색상을 사용합니다. */
+  color: var(--blue);
+  /* 글자를 굵게 표시합니다. */
+  font-weight: 750;
+  /* 영문 자간을 넓혀 표식처럼 표현합니다. */
+  letter-spacing: 1.8px;
+}
+/* 페이지의 주요 제목에 크기와 굵기를 적용합니다. */
+h1 {
+  /* 브라우저 기본 제목 여백을 제거합니다. */
+  margin: 0;
+  /* 반응형 제목 크기를 설정합니다. */
+  font-size: clamp(26px, 4vw, 34px);
+  /* 제목을 선명하게 표시합니다. */
+  font-weight: 760;
+  /* 한국어 문장이 편하게 읽히도록 줄 간격을 맞춥니다. */
+  line-height: 1.35;
+  /* 제목 글자 사이 간격을 약간 줄입니다. */
+  letter-spacing: -1.2px;
+}
+/* 제목 아래의 사용 안내 문장을 꾸밉니다. */
+.intro-copy {
+  /* 제목과의 간격만 남기고 기본 여백을 정리합니다. */
+  margin: 12px 0 0;
+  /* 본문 크기를 지정합니다. */
+  font-size: 15px;
+  /* 보조 문구 색상을 지정합니다. */
+  color: var(--muted);
+  /* 문장의 줄 간격을 설정합니다. */
+  line-height: 1.7;
+}
+/* 검색 입력창과 안내 문구를 감싸는 폼입니다. */
+.search-form {
+  /* 카드까지의 간격을 지정합니다. */
+  margin-bottom: 26px;
+}
+/* 검색 입력창과 버튼을 담은 흰색 바입니다. */
+.search-control {
+  /* 입력 영역과 버튼을 한 줄에 놓습니다. */
+  display: flex;
+  /* 세로 높이를 가운데로 맞춥니다. */
+  align-items: center;
+  /* 컨트롤에 흰 배경을 적용합니다. */
+  background: var(--white);
+  /* 입력창 모서리를 둥글게 만듭니다. */
+  border: 1px solid #e1e9f4;
+  /* 입력창 모서리를 충분히 둥글게 만듭니다. */
+  border-radius: 17px;
+  /* 얕은 그림자로 주변과 구분합니다. */
+  box-shadow: 0 8px 26px rgb(42 72 120 / 7%);
+  /* 키보드 포커스 효과가 자연스럽게 이어지도록 설정합니다. */
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+/* 검색창에 포커스가 오면 강조 테두리를 보여줍니다. */
+.search-control:focus-within {
+  /* 입력 중임을 파란 테두리로 나타냅니다. */
+  border-color: #9db8f6;
+  /* 포커스 상태를 알아보기 쉬운 부드러운 외곽선으로 표시합니다. */
+  box-shadow: 0 0 0 4px rgb(71 120 232 / 12%), 0 8px 26px rgb(42 72 120 / 6%);
+}
+/* 검색 아이콘의 너비와 색상을 정합니다. */
+.search-icon {
+  /* 검색 아이콘과 입력 텍스트 사이 공간을 확보합니다. */
+  padding-left: 19px;
+  /* 아이콘에 보조 색상을 적용합니다. */
+  color: #8292aa;
+  /* 아이콘이 흐려지지 않게 크기를 키웁니다. */
+  font-size: 25px;
+  /* 글꼴 기준선 차이를 보정합니다. */
+  line-height: 1;
+}
+/* 사용자가 입력하는 검색어 영역입니다. */
+.search-control input {
+  /* 남은 가로 공간을 입력창이 차지합니다. */
+  flex: 1;
+  /* 입력창의 최소 너비를 허용해 작은 화면에도 맞춥니다. */
+  min-width: 0;
+  /* 입력창의 높이를 버튼과 맞춥니다. */
+  height: 58px;
+  /* 브라우저 기본 입력 테두리를 제거합니다. */
+  border: 0;
+  /* 내부 여백을 정리합니다. */
+  padding: 0 14px;
+  /* 입력 글꼴을 페이지 글꼴과 동일하게 맞춥니다. */
+  font: inherit;
+  /* 입력 글자 크기를 설정합니다. */
+  font-size: 15px;
+  /* 입력 글자 색상을 정합니다. */
+  color: #1d3358;
+  /* 기본 배경을 투명하게 두어 컨트롤 배경을 사용합니다. */
+  background: transparent;
+  /* 입력창 기본 외곽선을 제거합니다. */
+  outline: none;
+}
+/* 검색창의 예시 문구 색상을 낮은 대비로 표시합니다. */
+.search-control input::placeholder {
+  /* 안내 문구에 보조 회색을 사용합니다. */
+  color: #a0adbf;
+}
+/* 검색을 실행하는 주요 버튼입니다. */
+.search-button {
+  /* 버튼 높이와 좌우 여백을 설정합니다. */
+  min-height: 42px;
+  /* 버튼 좌우 여백을 설정합니다. */
+  margin: 8px;
+  /* 버튼 내부 여백을 지정합니다. */
+  padding: 0 18px;
+  /* 버튼 테두리를 제거합니다. */
+  border: 0;
+  /* 버튼 모서리를 부드럽게 만듭니다. */
+  border-radius: 12px;
+  /* 선명한 파랑을 버튼 배경에 적용합니다. */
+  background: var(--blue);
+  /* 버튼 문구를 흰색으로 표시합니다. */
+  color: var(--white);
+  /* 버튼 글꼴을 주변과 맞춥니다. */
+  font: inherit;
+  /* 버튼 문구를 읽기 좋은 크기로 표시합니다. */
+  font-size: 14px;
+  /* 버튼 문구를 굵게 표시합니다. */
+  font-weight: 700;
+  /* 마우스가 올라가면 버튼임을 나타냅니다. */
+  cursor: pointer;
+  /* 배경색이 자연스럽게 바뀌도록 합니다. */
+  transition: background 160ms ease, transform 160ms ease;
+}
+/* 포인터가 버튼 위에 있을 때 배경을 조금 진하게 합니다. */
+.search-button:hover {
+  /* 호버 상태의 파란색을 진하게 조정합니다. */
+  background: #3567d5;
+}
+/* 키보드 사용자가 버튼을 찾기 쉽도록 포커스를 표시합니다. */
+.search-button:focus-visible,
+/* 위치 버튼의 키보드 포커스도 같은 방식으로 보여줍니다. */
+.location-button:focus-visible {
+  /* 선명한 바깥 테두리로 현재 포커스를 표시합니다. */
+  outline: 3px solid rgb(71 120 232 / 35%);
+  /* 포커스 테두리와 요소 사이의 간격을 둡니다. */
+  outline-offset: 3px;
+}
+/* 입력창 아래 예시 또는 결과 안내 문구입니다. */
+.search-hint {
+  /* 검색창과 간격을 작게 둡니다. */
+  margin: 9px 4px 0;
+  /* 안내 문구 크기를 설정합니다. */
+  font-size: 12px;
+  /* 안내 문구의 색상을 지정합니다. */
+  color: var(--muted);
+}
+/* 검색에서 장소를 찾지 못했을 때 입력 아래에 오류를 표시합니다. */
+.search-hint.is-error {
+  /* 검색 오류 문구를 읽기 쉬운 붉은색으로 표시합니다. */
+  color: #b54747;
+}
+/* 스크린 리더 전용 설명을 화면 밖에 숨깁니다. */
+.visually-hidden {
+  /* 화면 배치에서 차지하는 공간을 없앱니다. */
+  position: absolute;
+  /* 시각적으로 보이지 않는 작은 영역으로 줄입니다. */
+  width: 1px;
+  /* 시각적으로 보이지 않는 작은 영역으로 줄입니다. */
+  height: 1px;
+  /* 화면에서 벗어난 위치에 둡니다. */
+  padding: 0;
+  /* 차지하는 공간을 없앱니다. */
+  margin: -1px;
+  /* 보이는 영역을 클립합니다. */
+  overflow: hidden;
+  /* 테두리 상자 크기를 0으로 만듭니다. */
+  clip: rect(0, 0, 0, 0);
+  /* 줄 바꿈이 레이아웃에 영향을 주지 않게 합니다. */
+  white-space: nowrap;
+  /* 접근성 라벨이 화면에 나타나지 않도록 합니다. */
+  border: 0;
+}
+/* 날씨 카드와 주변 안내의 전체 배치를 설정합니다. */
+.weather-section {
+  /* 카드와 위치 버튼을 세로로 배치합니다. */
+  display: flex;
+  /* 내부 콘텐츠를 가운데에 모읍니다. */
+  flex-direction: column;
+  /* 요소들을 가로 가운데에 정렬합니다. */
+  align-items: center;
+}
+/* 로딩, 오류, 검색 안내를 표시하는 상태 영역입니다. */
+.status-message {
+  /* 카드 너비와 같게 상태 줄을 맞춥니다. */
+  width: 100%;
+  /* 최소 높이로 내용 변경 시 레이아웃 점프를 막습니다. */
+  min-height: 42px;
+  /* 로딩 표시와 안내 문장을 나란히 배치합니다. */
+  display: flex;
+  /* 두 항목을 세로 가운데에 맞춥니다. */
+  align-items: center;
+  /* 항목 사이 간격을 지정합니다. */
+  gap: 9px;
+  /* 상태 문구 크기를 지정합니다. */
+  font-size: 13px;
+  /* 상태 문구 색상을 설정합니다. */
+  color: var(--muted);
+}
+/* 오류 안내를 일반 상태 메시지와 구분해 표시합니다. */
+.status-message.is-error {
+  /* 오류 내용을 부드러운 붉은색으로 강조합니다. */
+  color: #b54747;
+}
+/* 로딩 표시가 필요할 때 회전하는 작은 점을 나타냅니다. */
+.loading-dot {
+  /* 작은 원형 표시의 크기를 정합니다. */
+  width: 13px;
+  /* 작은 원형 표시의 높이를 정합니다. */
+  height: 13px;
+  /* 원형으로 보이게 만듭니다. */
+  border-radius: 50%;
+  /* 원의 테두리 색상을 정합니다. */
+  border: 2px solid #d5e0f1;
+  /* 윗부분에 강조 색상을 적용합니다. */
+  border-top-color: var(--blue);
+  /* 로딩이 계속되는 동안 천천히 회전합니다. */
+  animation: spin 850ms linear infinite;
+}
+/* 로딩 원을 회전시키는 애니메이션을 정의합니다. */
+@keyframes spin {
+  /* 회전 시작점입니다. */
+  to { transform: rotate(360deg); }
+}
+/* 날씨 정보를 담는 흰색 카드의 기본 모양입니다. */
+.weather-card {
+  /* 카드가 부모 너비를 모두 사용하게 합니다. */
+  width: 100%;
+  /* 카드 내부 여백을 설정합니다. */
+  padding: 30px 34px 21px;
+  /* 카드 배경을 흰색으로 설정합니다. */
+  background: var(--white);
+  /* 카드 테두리를 옅게 표시합니다. */
+  border: 1px solid #e9eef6;
+  /* 카드 모서리를 둥글게 만듭니다. */
+  border-radius: 24px;
+  /* 부드러운 그림자로 화면에서 띄워 보이게 합니다. */
+  box-shadow: 0 18px 55px rgb(39 66 110 / 8%);
+  /* 표시될 때 부드럽게 올라오도록 애니메이션을 적용합니다. */
+  animation: card-enter 300ms ease both;
+}
+/* 날씨 카드가 나타날 때 짧게 올라오는 효과를 정의합니다. */
+@keyframes card-enter {
+  /* 시작 상태에서 약간 아래에 둡니다. */
+  from { opacity: 0; transform: translateY(8px); }
+  /* 끝 상태에서 제 위치에 표시합니다. */
+  to { opacity: 1; transform: translateY(0); }
+}
+/* 장소 이름과 업데이트 시각을 카드 상단 양끝에 둡니다. */
+.card-topline {
+  /* 상단 정보를 가로로 펼칩니다. */
+  display: flex;
+  /* 두 영역을 양끝에 배치합니다. */
+  justify-content: space-between;
+  /* 높이를 가운데로 맞춥니다. */
+  align-items: flex-start;
+  /* 양쪽 영역 사이 간격을 줍니다. */
+  gap: 12px;
+}
+/* 위치 이름의 아이콘과 텍스트를 정렬합니다. */
+.location-name {
+  /* 기본 문단 여백을 제거합니다. */
+  margin: 0;
+  /* 위치 기호와 이름을 나란히 배치합니다. */
+  display: flex;
+  /* 두 항목을 세로 중앙으로 맞춥니다. */
+  align-items: center;
+  /* 기호와 이름 사이 간격을 지정합니다. */
+  gap: 7px;
+  /* 장소 이름을 보기 편한 크기로 표시합니다. */
+  font-size: 17px;
+  /* 장소 이름을 강조합니다. */
+  font-weight: 730;
+}
+/* 위치 기호의 강조 색상을 설정합니다. */
+.location-name > span:first-child {
+  /* 위치 기호를 파란색으로 표시합니다. */
+  color: var(--blue);
+  /* 기호 크기를 조정합니다. */
+  font-size: 19px;
+}
+/* 지역 세부 정보나 좌표 안내를 표시합니다. */
+.location-detail {
+  /* 장소 이름 아래에 작은 간격을 둡니다. */
+  margin: 5px 0 0 26px;
+  /* 상세 정보 글자 크기를 설정합니다. */
+  font-size: 12px;
+  /* 보조 색상을 적용합니다. */
+  color: var(--muted);
+}
+/* 날씨 조회 기준 시간을 카드 오른쪽에 표시합니다. */
+.updated-time {
+  /* 기본 문단 여백을 없앱니다. */
+  margin: 3px 0 0;
+  /* 시간 글자 크기를 지정합니다. */
+  font-size: 11px;
+  /* 시간 글자를 보조 색으로 표시합니다. */
+  color: #8795a9;
+  /* 오른쪽 끝에 정렬합니다. */
+  text-align: right;
+}
+/* 현재 기온과 상태 아이콘을 한 줄에 크게 표시합니다. */
+.weather-main {
+  /* 두 정보를 가로로 배치합니다. */
+  display: flex;
+  /* 기온과 설명을 세로 가운데에 맞춥니다. */
+  align-items: center;
+  /* 기온과 상태 사이 간격을 둡니다. */
+  gap: 22px;
+  /* 위아래 세부 정보와 여백을 둡니다. */
+  padding: 23px 0 25px;
+}
+/* 현재 기온을 카드에서 가장 크게 표시합니다. */
+.temperature {
+  /* 기본 문단 여백을 제거합니다. */
+  margin: 0;
+  /* 기온의 반응형 글자 크기를 설정합니다. */
+  font-size: clamp(76px, 12vw, 112px);
+  /* 기온을 가볍고 선명하게 표시합니다. */
+  font-weight: 350;
+  /* 숫자 폭을 일정하게 보여줍니다. */
+  letter-spacing: -7px;
+  /* 기온의 줄 높이를 줄여 공간을 절약합니다. */
+  line-height: 0.95;
+  /* 기온에 진한 남색을 적용합니다. */
+  color: #1e3457;
+}
+/* 섭씨 기호를 기온 숫자보다 작게 표시합니다. */
+.temperature-unit {
+  /* 단위의 크기를 숫자보다 작게 설정합니다. */
+  font-size: 0.56em;
+  /* 단위를 숫자 위쪽 기준에 맞춥니다. */
+  vertical-align: top;
+  /* 단위가 너무 멀어지지 않게 자간을 조절합니다. */
+  letter-spacing: -2px;
+}
+/* 날씨 이모지와 설명을 세로로 정렬합니다. */
+.condition-block {
+  /* 상태 요소를 세로로 배치합니다. */
+  display: flex;
+  /* 세로 방향으로 정렬합니다. */
+  flex-direction: column;
+  /* 왼쪽 시작점에 맞춥니다. */
+  align-items: flex-start;
+  /* 상태 요소의 간격을 설정합니다. */
+  gap: 4px;
+  /* 기온과 시각적 중심을 맞추도록 조금 내립니다. */
+  padding-top: 12px;
+}
+/* 날씨를 직관적으로 보여주는 이모지의 크기입니다. */
+.weather-emoji {
+  /* 날씨 그림의 크기를 설정합니다. */
+  font-size: 32px;
+  /* 이모지가 한 줄 높이에 영향을 주지 않게 합니다. */
+  line-height: 1.2;
+}
+/* 날씨 상태 이름을 강조해 보여줍니다. */
+.weather-description {
+  /* 상태 이름의 위아래 기본 여백을 제거합니다. */
+  margin: 2px 0 0;
+  /* 상태 이름 크기를 지정합니다. */
+  font-size: 17px;
+  /* 상태 이름을 굵게 표시합니다. */
+  font-weight: 730;
+  /* 상태 이름 색상을 정합니다. */
+  color: #263d61;
+}
+/* 체감 기온을 보조 정보로 표시합니다. */
+.feels-like {
+  /* 기본 문단 여백을 정리합니다. */
+  margin: 1px 0 0;
+  /* 체감 기온 글자 크기를 설정합니다. */
+  font-size: 12px;
+  /* 보조 색상을 사용합니다. */
+  color: var(--muted);
+}
+/* 습도, 바람, 강수량을 나누어 표시하는 영역입니다. */
+.weather-details {
+  /* 세 정보를 같은 너비의 열로 배치합니다. */
+  display: grid;
+  /* 세 개의 동일한 열을 만듭니다. */
+  grid-template-columns: repeat(3, 1fr);
+  /* 항목 사이에 가로 간격을 둡니다. */
+  gap: 12px;
+  /* 세부 정보의 위쪽에 구분선을 둡니다. */
+  padding: 19px 0;
+  /* 위쪽과 아래쪽에 옅은 구분선을 표시합니다. */
+  border-top: 1px solid var(--line);
+  /* 아래쪽 구분선을 표시합니다. */
+  border-bottom: 1px solid var(--line);
+}
+/* 각 세부 항목의 아이콘과 수치를 가로로 정렬합니다. */
+.detail-item {
+  /* 아이콘과 텍스트를 한 줄에 배치합니다. */
+  display: flex;
+  /* 두 요소를 세로 가운데에 맞춥니다. */
+  align-items: center;
+  /* 아이콘과 텍스트 사이 간격을 정합니다. */
+  gap: 10px;
+  /* 작은 화면에서 텍스트가 줄어들 수 있게 합니다. */
+  min-width: 0;
+}
+/* 세부 정보를 나타내는 아이콘의 색상과 크기입니다. */
+.detail-icon {
+  /* 아이콘 상자의 크기를 일정하게 유지합니다. */
+  width: 25px;
+  /* 아이콘을 세로 중앙에 맞춥니다. */
+  flex: 0 0 25px;
+  /* 아이콘 색상을 파란색으로 지정합니다. */
+  color: #7295df;
+  /* 아이콘을 읽기 쉬운 크기로 지정합니다. */
+  font-size: 21px;
+  /* 아이콘과 글자를 수직 가운데에 맞춥니다. */
+  text-align: center;
+}
+/* 세부 항목의 제목과 값이 세로로 쌓이도록 합니다. */
+.detail-item > span:last-child {
+  /* 제목과 값을 세로로 나열합니다. */
+  display: flex;
+  /* 위에서 아래로 쌓이도록 지정합니다. */
+  flex-direction: column;
+  /* 두 줄 사이의 작은 간격을 지정합니다. */
+  gap: 4px;
+}
+/* 세부 항목의 제목을 회색으로 표시합니다. */
+.detail-label {
+  /* 제목의 글자 크기를 작게 설정합니다. */
+  font-size: 11px;
+  /* 제목의 보조 색상을 설정합니다. */
+  color: var(--muted);
+  /* 제목이 한 줄로 표시되도록 합니다. */
+  white-space: nowrap;
+}
+/* 세부 항목의 숫자 값을 강조합니다. */
+.detail-item strong {
+  /* 값의 글자 크기를 설정합니다. */
+  font-size: 14px;
+  /* 숫자를 적당히 강조합니다. */
+  font-weight: 700;
+  /* 값의 글자 색상을 정합니다. */
+  color: #294062;
+  /* 숫자와 단위가 나뉘지 않게 합니다. */
+  white-space: nowrap;
+}
+/* 데이터 출처와 현재 날씨 기준 문구를 표시합니다. */
+.card-footer {
+  /* 두 안내를 양끝에 배치합니다. */
+  display: flex;
+  /* 안내 문구를 양쪽 끝으로 정렬합니다. */
+  justify-content: space-between;
+  /* 카드 하단 여백을 확보합니다. */
+  padding-top: 15px;
+  /* 출처 문구를 작게 표시합니다. */
+  font-size: 10px;
+  /* 안내 문구를 부드러운 회색으로 표시합니다. */
+  color: #8a98ab;
+}
+/* 현재 위치 날씨를 다시 불러오는 보조 버튼입니다. */
+.location-button {
+  /* 버튼 콘텐츠를 가로로 배치합니다. */
+  display: inline-flex;
+  /* 아이콘과 문구를 가운데로 정렬합니다. */
+  align-items: center;
+  /* 아이콘과 문구 사이 간격을 설정합니다. */
+  gap: 8px;
+  /* 카드와 버튼 사이 간격을 둡니다. */
+  margin-top: 23px;
+  /* 버튼 안쪽 여백을 설정합니다. */
+  padding: 11px 16px;
+  /* 배경을 투명하게 둡니다. */
+  background: transparent;
+  /* 테두리를 연한 파란색으로 설정합니다. */
+  border: 1px solid #dce6f5;
+  /* 버튼 모서리를 둥글게 만듭니다. */
+  border-radius: 12px;
+  /* 글자 색상을 지정합니다. */
+  color: #456aaf;
+  /* 페이지의 글꼴을 그대로 사용합니다. */
+  font: inherit;
+  /* 보조 버튼의 글자 크기를 지정합니다. */
+  font-size: 13px;
+  /* 보조 버튼 문구를 살짝 강조합니다. */
+  font-weight: 650;
+  /* 마우스 사용 시 버튼임을 나타냅니다. */
+  cursor: pointer;
+  /* 배경 전환을 부드럽게 만듭니다. */
+  transition: background 160ms ease;
+}
+/* 위치 버튼에 마우스를 올리면 연한 파란색을 보여줍니다. */
+.location-button:hover {
+  /* 버튼 배경을 연한 파랑으로 바꿉니다. */
+  background: #edf3ff;
+}
+/* 위치 버튼 아이콘을 조금 크게 보이게 합니다. */
+.location-button span {
+  /* 원형 위치 아이콘의 크기를 지정합니다. */
+  font-size: 17px;
+}
+/* 실시간 데이터의 잠재적 오차를 안내하는 문구입니다. */
+.data-note {
+  /* 위치 버튼과 안내 사이 간격을 둡니다. */
+  margin: 12px 0 0;
+  /* 안내 문구 크기를 지정합니다. */
+  font-size: 11px;
+  /* 안내 문구 색상을 보조 색으로 설정합니다. */
+  color: #8a98ab;
+  /* 안내 문구를 가운데 정렬합니다. */
+  text-align: center;
+}
+/* 데이터 제공 출처를 보여주는 페이지 바닥글입니다. */
+.site-footer {
+  /* 바닥글의 두 안내를 양쪽 끝에 정렬합니다. */
+  display: flex;
+  /* 두 안내를 가로로 펼칩니다. */
+  justify-content: space-between;
+  /* 바닥글 위쪽에 여백을 둡니다. */
+  margin-top: 80px;
+  /* 바닥글 안쪽 여백을 설정합니다. */
+  padding: 20px 0 25px;
+  /* 바닥글 위에 얇은 구분선을 넣습니다. */
+  border-top: 1px solid #e8edf4;
+  /* 작은 글씨를 사용합니다. */
+  font-size: 11px;
+  /* 바닥글 색상을 보조 회색으로 지정합니다. */
+  color: #8593a6;
+}
+/* 데이터 제공처 링크를 눈에 띄게 표시합니다. */
+.site-footer a {
+  /* 링크 색상으로 서비스 강조 색을 사용합니다. */
+  color: #5679bd;
+  /* 링크를 쉽게 알아보도록 밑줄을 표시합니다. */
+  text-decoration: underline;
+  /* 밑줄과 글자 사이 간격을 둡니다. */
+  text-underline-offset: 2px;
+}
+/* 작은 화면에서 여백과 카드 배치를 조정합니다. */
+@media (max-width: 600px) {
+  /* 모바일에서는 페이지 좌우 여백을 좁힙니다. */
+  .page-shell { width: min(100% - 32px, 480px); }
+  /* 모바일에서는 머리글 여백을 줄입니다. */
+  .site-header { padding: 19px 0; }
+  /* 모바일 화면에서는 부가 머리글 문구를 숨깁니다. */
+  .header-note { display: none; }
+  /* 모바일에서 메인 콘텐츠를 화면 위쪽으로 당깁니다. */
+  main { margin-top: 49px; }
+  /* 모바일 제목 아래 여백을 조금 줄입니다. */
+  .intro { margin-bottom: 25px; }
+  /* 작은 화면에서 검색 입력창 높이를 줄입니다. */
+  .search-control input { height: 54px; padding-left: 9px; font-size: 14px; }
+  /* 버튼 좌우 여백을 줄여 입력할 공간을 확보합니다. */
+  .search-button { padding: 0 13px; font-size: 13px; }
+  /* 모바일 카드의 안쪽 여백을 조정합니다. */
+  .weather-card { padding: 24px 20px 18px; border-radius: 21px; }
+  /* 모바일에서 기온과 날씨 상태 사이 간격을 줄입니다. */
+  .weather-main { gap: 15px; padding: 27px 0 25px; }
+  /* 작은 화면에서 기온 숫자의 자간을 조정합니다. */
+  .temperature { font-size: clamp(76px, 20vw, 100px); letter-spacing: -6px; }
+  /* 모바일에서 상세 정보의 간격을 줄입니다. */
+  .weather-details { gap: 6px; padding: 16px 0; }
+  /* 모바일 세부 정보 아이콘과 텍스트 사이를 좁힙니다. */
+  .detail-item { gap: 6px; }
+  /* 좁은 화면에서는 출처 안내가 자연스럽게 줄을 바꾸게 합니다. */
+  .card-footer { gap: 8px; font-size: 9px; }
+  /* 페이지 바닥글을 위쪽으로 당깁니다. */
+  .site-footer { margin-top: 57px; }
+}
+/* 아주 좁은 스마트폰 화면에서 검색 버튼과 세부 항목을 다듬습니다. */
+@media (max-width: 380px) {
+  /* 아주 작은 화면에서 페이지 바깥 여백을 줄입니다. */
+  .page-shell { width: calc(100% - 24px); }
+  /* 검색 버튼이 차지하는 공간을 줄입니다. */
+  .search-button { margin: 6px; padding: 0 10px; }
+  /* 세부 정보 글자를 줄여 세 항목이 한 줄에 들어가게 합니다. */
+  .detail-label { font-size: 10px; }
+  /* 강수량, 습도 등 숫자 크기를 줄입니다. */
+  .detail-item strong { font-size: 12px; }
+  /* 아이콘의 고정 너비를 줄입니다. */
+  .detail-icon { width: 20px; flex-basis: 20px; }
+}
+/* 사용자가 움직임 최소화를 설정했으면 애니메이션을 줄입니다. */
+@media (prefers-reduced-motion: reduce) {
+  /* 움직임을 줄이도록 애니메이션과 전환을 비활성화합니다. */
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,225 @@
+/* =====================================================================
+ * 14rd_2.css : 사이트 모양(디자인) 담당 파일
+ * ---------------------------------------------------------------------
+ * 색상·간격·글자 크기는 맨 위 :root 변수에 모아두었습니다.
+ * 색을 바꾸고 싶으면 변수 값만 고치면 사이트 전체가 바뀝니다.
+ * ===================================================================== */
+
+/* ---------- 1. 공통 변수 ---------- */
+:root {
+  --바탕색: #f6f4ef;            /* 한지 느낌의 따뜻한 배경 */
+  --카드색: #ffffff;            /* 카드 배경 */
+  --글자색: #1c2430;            /* 기본 글자 */
+  --흐린글자색: #6b7480;        /* 보조 글자 */
+  --선색: #e4e0d6;              /* 테두리 */
+  --주색: #0e5a64;              /* 대표 색(깊은 청록) */
+  --주색진하게: #0a434b;        /* 마우스 올렸을 때 */
+  --강조색: #e0674a;            /* 찜 하트 등 포인트 색 */
+  --둥글기: 18px;               /* 모서리 둥근 정도 */
+  --그림자: 0 10px 30px rgba(28, 36, 48, 0.08);   /* 카드 그림자 */
+  --최대폭: 1180px;             /* 화면 안쪽 최대 너비 */
+}
+
+/* ---------- 2. 기본 초기화 ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }   /* 크기 계산을 쉽게 */
+html { scroll-behavior: smooth; }                      /* 부드러운 스크롤 */
+body {
+  font-family: "Pretendard", -apple-system, "Malgun Gothic", sans-serif;  /* 글꼴 */
+  background: var(--바탕색);
+  color: var(--글자색);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;                 /* 글자를 부드럽게 */
+}
+button, input, select { font: inherit; color: inherit; }   /* 폼 요소 글꼴 통일 */
+button { cursor: pointer; border: 0; background: none; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+[hidden] { display: none !important; }                 /* hidden 속성이 항상 우선 */
+
+/* ---------- 3. 상단 메뉴 바 ---------- */
+.상단바 {
+  position: sticky; top: 0; z-index: 20;               /* 스크롤해도 위에 고정 */
+  background: rgba(246, 244, 239, 0.88);
+  backdrop-filter: blur(12px);                         /* 뒤 배경 흐림 효과 */
+  border-bottom: 1px solid var(--선색);
+}
+.상단바안쪽 {
+  max-width: var(--최대폭); margin: 0 auto; padding: 14px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.로고 { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -0.02em; }
+.로고표시 {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--주색); color: #fff;
+  display: grid; place-items: center; font-weight: 800;
+}
+.찜모아보기버튼 {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-radius: 999px;
+  border: 1px solid var(--선색); background: var(--카드색);
+  font-weight: 600; font-size: 14px; transition: 0.2s;
+}
+.찜모아보기버튼:hover { border-color: var(--강조색); color: var(--강조색); }
+.찜모아보기버튼.켜짐 { background: var(--강조색); border-color: var(--강조색); color: #fff; }  /* 찜 보기 모드 */
+.찜개수 {
+  min-width: 22px; padding: 0 6px; border-radius: 999px;
+  background: rgba(0,0,0,0.08); font-size: 12px; text-align: center;
+}
+
+/* ---------- 4. 첫 화면 소개 영역 ---------- */
+.소개영역 {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(224,103,74,0.25), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(255,255,255,0.12), transparent 45%),
+    linear-gradient(135deg, #0a434b 0%, #0e5a64 55%, #187582 100%);
+  color: #fff;
+}
+.소개안쪽 { max-width: var(--최대폭); margin: 0 auto; padding: 72px 24px 80px; }
+.소개작은글씨 { font-size: 12px; letter-spacing: 0.22em; opacity: 0.75; margin-bottom: 16px; }
+.소개제목 { font-size: clamp(28px, 5vw, 46px); font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; }
+.소개제목 em { font-style: normal; color: #ffd9cd; }   /* 강조 문구 */
+
+/* 검색 폼 */
+.검색폼 {
+  margin-top: 32px; max-width: 620px;
+  display: flex; background: #fff; border-radius: 999px; padding: 6px;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+}
+.검색입력칸 { flex: 1; border: 0; outline: 0; padding: 0 20px; background: transparent; color: var(--글자색); }
+.검색버튼 {
+  padding: 12px 28px; border-radius: 999px;
+  background: var(--주색); color: #fff; font-weight: 700; transition: 0.2s;
+}
+.검색버튼:hover { background: var(--주색진하게); }
+
+/* ---------- 5. 본문 공통 ---------- */
+.본문 { max-width: var(--최대폭); margin: 0 auto; padding: 36px 24px 72px; }
+
+/* 조건(지역/분류) 영역 */
+.조건영역 {
+  background: var(--카드색); border: 1px solid var(--선색);
+  border-radius: var(--둥글기); padding: 20px 24px; box-shadow: var(--그림자);
+  display: grid; gap: 14px;
+}
+.조건줄 { display: flex; align-items: flex-start; gap: 18px; }
+.조건제목 { flex: 0 0 44px; font-size: 14px; font-weight: 700; color: var(--흐린글자색); padding-top: 7px; }
+.칩묶음 { display: flex; flex-wrap: wrap; gap: 8px; }
+.칩 {
+  padding: 7px 14px; border-radius: 999px; font-size: 14px;
+  background: #f1eee6; color: var(--글자색); transition: 0.18s;
+}
+.칩:hover { background: #e6e1d4; }
+.칩.선택됨 { background: var(--주색); color: #fff; font-weight: 700; }   /* 지금 선택된 항목 */
+
+/* 결과 머리(제목 + 정렬) */
+.결과머리 { margin: 36px 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.결과제목 { font-size: 22px; letter-spacing: -0.02em; }
+.정렬영역 { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--흐린글자색); }
+.정렬영역 select { padding: 7px 12px; border-radius: 10px; border: 1px solid var(--선색); background: var(--카드색); }
+
+/* ---------- 6. 카드 목록 ---------- */
+.카드목록 { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.카드 {
+  background: var(--카드색); border-radius: var(--둥글기); overflow: hidden;
+  border: 1px solid var(--선색); box-shadow: var(--그림자);
+  cursor: pointer; display: flex; flex-direction: column;
+  transition: transform 0.25s, box-shadow 0.25s;
+  animation: 나타나기 0.45s ease both;                  /* 카드가 부드럽게 등장 */
+}
+.카드:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(28,36,48,0.14); }
+.카드사진칸 { position: relative; aspect-ratio: 4 / 3; background: #e9e5da; overflow: hidden; }
+.카드사진칸 img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+.카드:hover .카드사진칸 img { transform: scale(1.06); }  /* 마우스 올리면 사진 확대 */
+.사진없음 { width: 100%; height: 100%; display: grid; place-items: center; color: var(--흐린글자색); font-size: 14px; }
+.카드분류표 {
+  position: absolute; left: 12px; top: 12px;
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: rgba(255,255,255,0.92); color: var(--주색);
+}
+.카드찜버튼 {
+  position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,0.92); font-size: 18px; color: var(--흐린글자색); transition: 0.2s;
+}
+.카드찜버튼:hover { transform: scale(1.12); }
+.카드찜버튼.찜됨 { color: var(--강조색); }
+.카드내용 { padding: 16px 18px 20px; display: grid; gap: 6px; }
+.카드제목 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }  /* 2줄까지만 */
+.카드주소 { font-size: 13.5px; color: var(--흐린글자색);
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* 로딩 중 보여줄 회색 뼈대 카드 */
+.뼈대카드 { height: 300px; border-radius: var(--둥글기);
+  background: linear-gradient(100deg, #ebe7dc 30%, #f6f3ea 50%, #ebe7dc 70%);
+  background-size: 200% 100%; animation: 반짝임 1.3s infinite linear; }
+
+/* 안내 상자(결과 없음, 오류) */
+.안내상자 { text-align: center; padding: 64px 20px; color: var(--흐린글자색); }
+.안내상자 strong { display: block; font-size: 18px; color: var(--글자색); margin-bottom: 6px; }
+
+/* 더 보기 버튼 */
+.더보기영역 { margin-top: 36px; text-align: center; }
+.더보기버튼 {
+  padding: 14px 44px; border-radius: 999px; font-weight: 700;
+  background: var(--카드색); border: 1px solid var(--주색); color: var(--주색); transition: 0.2s;
+}
+.더보기버튼:hover { background: var(--주색); color: #fff; }
+.더보기버튼:disabled { opacity: 0.5; cursor: wait; }
+
+/* ---------- 7. 하단 ---------- */
+.하단 { border-top: 1px solid var(--선색); padding: 28px 24px; text-align: center; font-size: 13.5px; color: var(--흐린글자색); }
+.하단작은글씨 { margin-top: 4px; font-size: 12px; opacity: 0.7; }
+
+/* ---------- 8. 상세 보기 창(모달) ---------- */
+.모달배경 {
+  position: fixed; inset: 0; z-index: 50; padding: 24px;
+  background: rgba(14, 22, 30, 0.6); backdrop-filter: blur(4px);
+  display: grid; place-items: center; overflow-y: auto;
+  animation: 흐려지며나타나기 0.25s ease;
+}
+.모달창 {
+  position: relative; width: min(860px, 100%); background: var(--카드색);
+  border-radius: 24px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+  animation: 올라오기 0.3s ease;
+}
+.모달닫기 {
+  position: absolute; right: 16px; top: 16px; z-index: 2; width: 38px; height: 38px; border-radius: 50%;
+  background: rgba(255,255,255,0.92); font-size: 16px;
+}
+.모달큰사진 { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #e9e5da; }
+.모달작은사진줄 { display: flex; gap: 8px; padding: 10px 24px 0; overflow-x: auto; }
+.모달작은사진줄 img { width: 78px; height: 56px; object-fit: cover; border-radius: 8px; cursor: pointer; opacity: 0.6; transition: 0.2s; flex: 0 0 auto; }
+.모달작은사진줄 img:hover, .모달작은사진줄 img.선택됨 { opacity: 1; outline: 2px solid var(--주색); }
+.모달내용 { padding: 22px 28px 30px; }
+.모달분류 { font-size: 13px; font-weight: 700; color: var(--주색); }
+.모달제목 { font-size: 26px; letter-spacing: -0.03em; margin: 2px 0 16px; }
+.정보목록 { display: grid; grid-template-columns: 72px 1fr; gap: 8px 12px; font-size: 14.5px; padding: 14px 0; border-top: 1px solid var(--선색); border-bottom: 1px solid var(--선색); }
+.정보목록 dt { color: var(--흐린글자색); font-weight: 600; }
+.정보목록 dd { word-break: break-all; }
+.모달소개 { margin: 18px 0 24px; white-space: pre-line; color: #38414d; font-size: 15px; line-height: 1.85; }   /* 줄바꿈 유지 */
+.모달버튼줄 { display: flex; flex-wrap: wrap; gap: 10px; }
+.찜버튼, .링크버튼 { padding: 11px 22px; border-radius: 999px; font-weight: 700; font-size: 14.5px; transition: 0.2s; }
+.찜버튼 { background: #fdeee9; color: var(--강조색); }
+.찜버튼.찜됨 { background: var(--강조색); color: #fff; }
+.링크버튼 { background: var(--주색); color: #fff; }
+.링크버튼:hover { background: var(--주색진하게); }
+
+/* ---------- 9. 움직임(애니메이션) ---------- */
+@keyframes 나타나기 { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes 반짝임 { to { background-position: -200% 0; } }
+@keyframes 흐려지며나타나기 { from { opacity: 0; } to { opacity: 1; } }
+@keyframes 올라오기 { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* ---------- 10. 모바일 화면 대응 ---------- */
+@media (max-width: 640px) {
+  .소개안쪽 { padding: 52px 20px 60px; }
+  .조건줄 { flex-direction: column; gap: 6px; }       /* 제목을 칩 위로 */
+  .조건제목 { padding-top: 0; }
+  .카드목록 { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .카드내용 { padding: 12px 14px 16px; }
+  .카드제목 { font-size: 15px; }
+  .모달배경 { padding: 0; align-items: end; }
+  .모달창 { border-radius: 24px 24px 0 0; }
+  .모달내용 { padding: 18px 20px 26px; }
+  .로고글자 { font-size: 15px; }
+}
