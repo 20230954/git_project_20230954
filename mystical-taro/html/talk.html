@@ -146,22 +146,22 @@
             </div>
 
             <!-- 글 작성 폼 -->
-            <form id="post-form" onsubmit="handlePostSubmit(event)" class="space-y-4 bg-mystic-900/60 p-4 sm:p-6 rounded-xl border border-gold-500/20 mb-8">
+            <form id="post-form" class="space-y-4 bg-mystic-900/60 p-4 sm:p-6 rounded-xl border border-gold-500/20 mb-8">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-batang text-gold-300 mb-1">작성자</label>
-                        <input type="text" id="writer-name" required placeholder="이름 또는 닉네임" 
+                        <input type="text" id="writer-name" readonly placeholder="로그인 후 작성할 수 있습니다" 
                                class="w-full bg-mystic-950 border border-mystic-600 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
                     </div>
                     <div>
                         <label class="block text-xs font-batang text-gold-300 mb-1">글 제목</label>
-                        <input type="text" id="post-title" required placeholder="제목을 입력하세요" 
+                        <input type="text" id="post-title" required maxlength="100" placeholder="제목을 입력하세요" 
                                class="w-full bg-mystic-950 border border-mystic-600 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-batang text-gold-300 mb-1">내용</label>
-                    <textarea id="post-content" required rows="3" placeholder="타로 리딩 소감이나 자유로운 이야기를 적어주세요..." 
+                    <textarea id="post-content" required maxlength="2000" rows="3" placeholder="타로 리딩 소감이나 자유로운 이야기를 적어주세요..." 
                               class="w-full bg-mystic-950 border border-mystic-600 rounded-lg p-3 text-xs text-slate-200 focus:outline-none focus:border-gold-400 resize-none"></textarea>
                 </div>
                 <div class="text-right">
@@ -225,76 +225,92 @@
                     starsContainer.appendChild(star);
                 }
             }
-            loadPosts();
         });
 
-        // 게시판 기능 (LocalStorage 연동)
-        function loadPosts() {
-            const container = document.getElementById('posts-container');
-            const posts = JSON.parse(localStorage.getItem('tarot_talk_posts')) || [];
+    </script>
+    <script type="module">
+        import { auth, db, errorMessage } from "../js/firebase.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { collection, addDoc, deleteDoc, doc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-            if (posts.length === 0) {
-                container.innerHTML = `<p class="text-center text-xs text-slate-500 py-6">등록된 게시글이 없습니다. 첫 번째 이야기를 남겨보세요!</p>`;
+        const $ = id => document.getElementById(id);
+        const container = $('posts-container');
+        let posts = [];
+        let user = null;
+
+        // 사용자 입력은 textContent로만 넣어 XSS를 막습니다.
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+        function message(text) {
+            container.replaceChildren(el('p', 'text-center text-xs text-slate-500 py-6', text));
+        }
+        function render() {
+            if (!posts.length) return message('등록된 게시글이 없습니다. 첫 번째 이야기를 남겨보세요!');
+            container.replaceChildren(...posts.map(post => {
+                const card = el('div', 'bg-mystic-900/50 border border-gold-500/20 rounded-xl p-4');
+                const head = el('div', 'flex items-center justify-between gap-2 mb-2');
+                const date = post.createdAt ? post.createdAt.toDate().toLocaleString('ko-KR') : '';
+                head.append(el('span', 'text-xs font-bold text-gold-200 font-batang break-all', post.title), el('span', 'text-[10px] text-slate-400 shrink-0', date));
+                const body = el('p', 'text-xs text-slate-300 mb-3 whitespace-pre-line break-all leading-relaxed', post.content);
+                const foot = el('div', 'flex items-center justify-between text-[11px] text-slate-400 border-t border-mystic-800 pt-2');
+                foot.append(el('span', '', post.writer));
+                if (user && user.uid === post.uid) {
+                    const del = el('button', 'text-red-400 hover:text-red-300 text-[10px] cursor-pointer', '삭제');
+                    del.type = 'button';
+                    del.onclick = async () => {
+                        if (!confirm('정말 이 게시글을 삭제하시겠습니까?')) return;
+                        try { await deleteDoc(doc(db, 'posts', post.id)); }
+                        catch (e) { alert(errorMessage(e)); }
+                    };
+                    foot.append(del);
+                }
+                card.append(head, body, foot);
+                return card;
+            }));
+        }
+
+        let loaded = false;
+        message('게시글을 불러오는 중입니다...');
+        onAuthStateChanged(auth, current => {
+            user = current;
+            $('writer-name').value = user ? (user.displayName || '') : '';
+            if (loaded) render();
+        });
+        // 새 글·삭제가 실시간으로 반영됩니다.
+        onSnapshot(query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(50)),
+            snapshot => {
+                posts = snapshot.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }));
+                loaded = true;
+                render();
+            },
+            e => message(errorMessage(e)));
+
+        $('post-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            if (!user) {
+                alert('로그인 후 글을 쓸 수 있습니다.');
+                location.href = 'login.html';
                 return;
             }
-
-            container.innerHTML = '';
-            posts.forEach((post, index) => {
-                const postEl = document.createElement('div');
-                postEl.className = "bg-mystic-900/50 border border-gold-500/20 rounded-xl p-4 transition hover:border-gold-500/40 relative";
-                postEl.innerHTML = `
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-gold-200 font-batang">${escapeHTML(post.title)}</span>
-                        <span class="text-[10px] text-slate-400">${post.date}</span>
-                    </div>
-                    <p class="text-xs text-slate-300 mb-3 whitespace-pre-line leading-relaxed">${escapeHTML(post.content)}</p>
-                    <div class="flex items-center justify-between text-[11px] text-slate-400 border-t border-mystic-800 pt-2">
-                        <span><i class="fa-solid fa-user-circle text-gold-400 mr-1"></i> ${escapeHTML(post.writer)}</span>
-                        <button onclick="deletePost(${index})" class="text-red-400 hover:text-red-300 transition text-[10px] cursor-pointer">
-                            <i class="fa-solid fa-trash-can mr-1"></i> 삭제
-                        </button>
-                    </div>
-                `;
-                container.appendChild(postEl);
-            });
-        }
-
-        function handlePostSubmit(event) {
-            event.preventDefault();
-            const writer = document.getElementById('writer-name').value.trim();
-            const title = document.getElementById('post-title').value.trim();
-            const content = document.getElementById('post-content').value.trim();
-
-            if (!writer || !title || !content) return;
-
-            const now = new Date();
-            const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-            const newPost = { writer, title, content, date: dateStr };
-            const posts = JSON.parse(localStorage.getItem('tarot_talk_posts')) || [];
-            
-            posts.unshift(newPost); // 수정 완료: 오타 제거 및 정상 등록 처리
-            localStorage.setItem('tarot_talk_posts', JSON.stringify(posts));
-
-            document.getElementById('post-form').reset();
-            loadPosts();
-        }
-
-        function deletePost(index) {
-            if (confirm("정말 이 게시글을 삭제하시겠습니까?")) {
-                let posts = JSON.parse(localStorage.getItem('tarot_talk_posts')) || [];
-                posts.splice(index, 1);
-                localStorage.setItem('tarot_talk_posts', JSON.stringify(posts));
-                loadPosts();
+            const title = $('post-title').value.trim();
+            const content = $('post-content').value.trim();
+            if (!title || !content) return;
+            const button = event.target.querySelector('button[type="submit"]');
+            button.disabled = true;
+            try {
+                await addDoc(collection(db, 'posts'), { uid: user.uid, writer: user.displayName, title, content, createdAt: serverTimestamp() });
+                $('post-title').value = '';
+                $('post-content').value = '';
+            } catch (e) {
+                alert(errorMessage(e));
+            } finally {
+                button.disabled = false;
             }
-        }
-
-        // 간단한 XSS 방지용 유틸 함수
-        function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, 
-                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
-            );
-        }
+        });
     </script>
 </body>
 </html>

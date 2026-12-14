@@ -44,7 +44,7 @@
                 <h1 class="text-2xl font-bold font-batang text-gold-300 mb-2">로그인</h1>
                 <p class="text-slate-400 text-xs">타로 서비스 이용을 위해 로그인해주세요.</p>
             </div>
-            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+            <form id="login-form" class="space-y-4">
                 <div>
                     <label class="block text-xs font-batang text-gold-300 mb-1">아이디 (이메일)</label>
                     <input type="email" id="login-email" required class="w-full bg-mystic-950 border border-mystic-600 rounded-lg px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
@@ -63,21 +63,23 @@
     <footer class="relative z-10 text-center py-6 text-xs text-slate-500 border-t border-mystic-800/80 bg-mystic-950/50">
         <p>© 2026 Mystical Tarot Reading</p>
     </footer>
-    <script>
-        function handleLogin(event) {
+    <script type="module">
+        import { auth, errorMessage } from "../js/firebase.js";
+        import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        const $ = id => document.getElementById(id);
+        $('login-form').addEventListener('submit', async event => {
             event.preventDefault();
-            const email = document.getElementById('login-email').value.trim();
-            const pw = document.getElementById('login-pw').value;
-            const users = JSON.parse(localStorage.getItem('tarot_users')) || [];
-            const found = users.find(u => u.email === email && u.pw === pw);
-            if (found) {
-                localStorage.setItem('tarot_logged_in', JSON.stringify(found));
-                alert(`${found.name}님 환영합니다!`);
+            const button = event.target.querySelector('button[type="submit"]');
+            button.disabled = true;
+            try {
+                const { user } = await signInWithEmailAndPassword(auth, $('login-email').value.trim(), $('login-pw').value);
+                alert(`${user.displayName || user.email}님 환영합니다!`);
                 location.href = 'index.html';
-            } else {
-                alert("아이디 또는 비밀번호가 일치하지 않습니다.");
+            } catch (e) {
+                alert(errorMessage(e));
+                button.disabled = false;
             }
-        }
+        });
     </script>
 </body>
 </html>

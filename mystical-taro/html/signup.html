@@ -147,7 +147,7 @@
             </div>
 
             <!-- 회원가입 폼 -->
-            <form id="signup-form" onsubmit="handleSignup(event)" class="space-y-4">
+            <form id="signup-form" class="space-y-4">
                 <div>
                     <label class="block text-xs font-batang text-gold-300 mb-1">아이디 (이메일)</label>
                     <input type="email" id="signup-email" required placeholder="example@tarot.com" 
@@ -155,7 +155,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-batang text-gold-300 mb-1">비밀번호</label>
-                    <input type="password" id="signup-pw" required placeholder="비밀번호를 입력하세요" 
+                    <input type="password" id="signup-pw" required minlength="6" placeholder="비밀번호를 입력하세요" 
                            class="w-full bg-mystic-950 border border-mystic-600 rounded-lg px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
                 </div>
                 <div>
@@ -165,7 +165,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-batang text-gold-300 mb-1">닉네임</label>
-                    <input type="text" id="signup-name" required placeholder="사용하실 닉네임" 
+                    <input type="text" id="signup-name" required maxlength="20" placeholder="사용하실 닉네임" 
                            class="w-full bg-mystic-950 border border-mystic-600 rounded-lg px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
                 </div>
 
@@ -227,36 +227,31 @@
             }
         });
 
-        // 회원가입 처리 로직
-        function handleSignup(event) {
+    </script>
+    <script type="module">
+        import { auth, errorMessage } from "../js/firebase.js";
+        import { createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        const $ = id => document.getElementById(id);
+        $('signup-form').addEventListener('submit', async event => {
             event.preventDefault();
-            const email = document.getElementById('signup-email').value.trim();
-            const pw = document.getElementById('signup-pw').value;
-            const pwCheck = document.getElementById('signup-pw-check').value;
-            const name = document.getElementById('signup-name').value.trim();
-
-            if (pw !== pwCheck) {
-                alert("비밀번호가 일치하지 않습니다. 다시 확인해주세요.");
-                return;
+            const email = $('signup-email').value.trim();
+            const pw = $('signup-pw').value;
+            const name = $('signup-name').value.trim();
+            if (pw !== $('signup-pw-check').value) return alert('비밀번호가 일치하지 않습니다.');
+            if (!name) return alert('닉네임을 입력해 주세요.');
+            const button = event.target.querySelector('button[type="submit"]');
+            button.disabled = true;
+            try {
+                const { user } = await createUserWithEmailAndPassword(auth, email, pw);
+                await updateProfile(user, { displayName: name });
+                await user.getIdToken(true); // 게시판 규칙에서 닉네임을 확인할 수 있게 갱신
+                alert(`${name}님, 가입이 완료되었습니다!`);
+                location.href = 'index.html';
+            } catch (e) {
+                alert(errorMessage(e));
+                button.disabled = false;
             }
-
-            // 기존 회원 목록 불러오기
-            let users = JSON.parse(localStorage.getItem('tarot_users')) || [];
-
-            // 중복 이메일 체크
-            const existingUser = users.find(u => u.email === email);
-            if (existingUser) {
-                alert("이미 가입된 이메일(아이디)입니다.");
-                return;
-            }
-
-            // 새 회원 정보 저장
-            users.push({ email, pw, name });
-            localStorage.setItem('tarot_users', JSON.stringify(users));
-
-            alert("회원가입이 완료되었습니다! 로그인 페이지로 이동합니다.");
-            location.href = 'login.html';
-        }
+        });
     </script>
 </body>
 </html>
