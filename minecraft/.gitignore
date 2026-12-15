@@ -1,0 +1,5 @@
+# [NEW] 설치된 의존성과 빌드 결과물은 소스 제어 대상에서 제외한다.
+node_modules/
+dist/
+dist-ssr/
+*.local

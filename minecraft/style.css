@@ -1,0 +1,685 @@
+* { /* [NEW] 요소마다 여백과 테두리를 포함해 크기를 계산한다. */
+  box-sizing: border-box; /* [NEW] 너비 계산을 예측하기 쉽게 통일한다. */
+} /* [NEW] 공통 상자 설정을 끝낸다. */
+
+html, /* [NEW] 문서와 본문을 화면 크기에 맞춘다. */
+body { /* [NEW] 페이지 전체를 게임 화면으로 사용한다. */
+  width: 100%; /* [NEW] 화면 가로를 모두 사용한다. */
+  height: 100%; /* [NEW] 화면 세로를 모두 사용한다. */
+  margin: 0; /* [NEW] 브라우저 기본 바깥 여백을 없앤다. */
+  overflow: hidden; /* [NEW] 장면 주변에 스크롤이 생기지 않게 한다. */
+  font-family: Arial, sans-serif; /* [NEW] 안내 글씨를 읽기 쉬운 글꼴로 표시한다. */
+} /* [NEW] 페이지 기본 설정을 끝낸다. */
+
+body { /* [NEW] Three.js 장면과 어울리는 배경색을 지정한다. */
+  background: #87ceeb; /* [NEW] 캔버스 밖에도 하늘색을 유지한다. */
+} /* [NEW] 본문 배경 설정을 끝낸다. */
+
+#game-container { /* [NEW] 캔버스와 안내 패널의 위치 기준을 만든다. */
+  position: relative; /* [NEW] 안내 패널을 캔버스 위에 배치한다. */
+  width: 100%; /* [NEW] 게임 컨테이너를 화면 너비에 맞춘다. */
+  height: 100%; /* [NEW] 게임 컨테이너를 화면 높이에 맞춘다. */
+} /* [NEW] 게임 컨테이너 설정을 끝낸다. */
+
+#game-container canvas { /* [NEW] Three.js 렌더링 캔버스를 화면에 맞춘다. */
+  display: block; /* [NEW] 캔버스 아래의 인라인 여백을 제거한다. */
+  width: 100%; /* [NEW] 캔버스를 컨테이너 너비에 맞춘다. */
+  height: 100%; /* [NEW] 캔버스를 컨테이너 높이에 맞춘다. */
+  cursor: crosshair; /* [NEW] 클릭해 1인칭 조작을 시작할 수 있음을 알린다. */
+} /* [NEW] 캔버스 설정을 끝낸다. */
+
+.start-menu { /* [NEW] 월드 시드를 지정하는 화면 전체 오버레이다. */
+  position: absolute; /* [NEW] 게임 캔버스 위에 시작 화면을 겹친다. */
+  inset: 0; /* [NEW] 컨테이너의 네 가장자리를 모두 채운다. */
+  z-index: 10; /* [NEW] 시작 UI가 게임 HUD보다 앞에 보이게 한다. */
+  display: grid; /* [NEW] 시작 카드를 화면 중앙에 배치한다. */
+  place-items: center; /* [NEW] 카드의 가로·세로 위치를 중앙에 맞춘다. */
+  padding: 20px; /* [NEW] 작은 화면에서 카드가 가장자리에 닿지 않게 한다. */
+  background: linear-gradient(145deg, rgb(17 31 39 / 86%), rgb(20 35 44 / 72%)); /* [NEW] 게임 장면은 은은하게 남기고 입력은 시작 화면에 집중시킨다. */
+} /* [NEW] 시작 오버레이 설정을 끝낸다. */
+
+#start-menu[hidden] { /* [NEW] author display 설정이 HTML hidden 상태를 덮지 않게 한다. */
+  display: none; /* [NEW] 월드가 시작된 뒤 오버레이를 확실히 제거한다. */
+} /* [NEW] 숨겨진 시작 오버레이 처리를 끝낸다. */
+
+.start-card { /* [NEW] 시드 입력과 월드 버튼을 담는 카드다. */
+  display: grid; /* [NEW] 제목·입력·버튼을 일정한 간격으로 쌓는다. */
+  gap: 12px; /* [NEW] 폼 요소 사이의 여백을 통일한다. */
+  width: min(440px, 100%); /* [NEW] 데스크톱 너비를 제한하고 모바일에는 맞춘다. */
+  padding: 28px; /* [NEW] 카드 안쪽에 충분한 여백을 둔다. */
+  border: 1px solid rgb(255 255 255 / 28%); /* [NEW] 어두운 배경과 카드 경계를 구분한다. */
+  border-radius: 14px; /* [NEW] 카드 모서리를 부드럽게 한다. */
+  color: #ffffff; /* [NEW] 카드의 기본 글자색을 밝게 한다. */
+  background: rgb(12 25 36 / 94%); /* [NEW] 입력 요소가 선명하게 보이도록 대비를 준다. */
+  box-shadow: 0 18px 55px rgb(0 0 0 / 35%); /* [NEW] 카드가 화면 위에 떠 있는 느낌을 만든다. */
+} /* [NEW] 시작 카드 스타일을 끝낸다. */
+
+.start-card h1 { /* [NEW] 시작 화면 제목을 강조한다. */
+  margin: 0; /* [NEW] 제목 기본 여백을 없앤다. */
+  font-size: 28px; /* [NEW] 게임 이름을 분명하게 표시한다. */
+} /* [NEW] 시작 제목 설정을 끝낸다. */
+
+.start-description, /* [NEW] 소개 문장과 상태 메시지의 기본 문단 스타일이다. */
+.start-status { /* [NEW] 저장소 준비 상황과 오류를 읽기 쉽게 표시한다. */
+  margin: 0; /* [NEW] 카드 grid 간격에 문단 여백을 맡긴다. */
+  color: #cfdae2; /* [NEW] 보조 문구를 제목보다 차분한 색으로 표시한다. */
+  font-size: 14px; /* [NEW] 작은 화면에서도 읽을 수 있는 크기다. */
+  line-height: 1.5; /* [NEW] 여러 줄 안내의 가독성을 높인다. */
+} /* [NEW] 시작 안내 문장 스타일을 끝낸다. */
+
+.start-card label { /* [NEW] 월드 시드 입력 라벨을 명확히 표시한다. */
+  margin-top: 4px; /* [NEW] 설명과 입력 영역 사이에 시각적 구분을 둔다. */
+  font-size: 13px; /* [NEW] 라벨을 입력 값보다 작게 표시한다. */
+  font-weight: 700; /* [NEW] 입력 목적을 분명히 한다. */
+} /* [NEW] 시드 라벨 설정을 끝낸다. */
+
+.seed-row { /* [NEW] 시드 입력과 무작위 버튼을 가로로 배열한다. */
+  display: grid; /* [NEW] 입력 영역이 남은 너비를 차지하도록 한다. */
+  grid-template-columns: minmax(0, 1fr) auto; /* [NEW] 버튼은 내용만큼, 입력창은 나머지 너비를 쓴다. */
+  gap: 8px; /* [NEW] 입력창과 버튼이 붙지 않게 한다. */
+} /* [NEW] 시드 입력 행 설정을 끝낸다. */
+
+.seed-row input, /* [NEW] 텍스트 입력과 버튼을 같은 높이로 맞춘다. */
+.seed-row button, /* [NEW] 랜덤 시드 버튼의 기본 모양이다. */
+.start-card > button { /* [NEW] 시작 동작 버튼도 공통 컨트롤 스타일을 사용한다. */
+  min-height: 44px; /* [NEW] 포인터와 터치로 누르기 쉬운 높이를 보장한다. */
+  border: 1px solid rgb(255 255 255 / 30%); /* [NEW] 입력 요소의 윤곽을 표시한다. */
+  border-radius: 7px; /* [NEW] 컨트롤 모서리를 카드와 맞춘다. */
+  font: inherit; /* [NEW] 시작 카드의 글꼴과 크기를 상속한다. */
+} /* [NEW] 시작 컨트롤 공통 설정을 끝낸다. */
+
+.seed-row input { /* [NEW] 숫자 또는 문자열 시드 입력을 표시한다. */
+  min-width: 0; /* [NEW] 작은 창에서 입력 필드가 컨테이너를 밀어내지 않게 한다. */
+  padding: 0 12px; /* [NEW] 입력 커서와 테두리 사이에 여백을 둔다. */
+  color: #ffffff; /* [NEW] 입력 시드를 밝게 표시한다. */
+  background: #192630; /* [NEW] 입력값과 카드 배경을 구분한다. */
+} /* [NEW] 시드 입력 필드 설정을 끝낸다. */
+
+.seed-row input:focus-visible, /* [NEW] 키보드 포커스 위치를 입력 필드에 표시한다. */
+.start-card button:focus-visible { /* [NEW] 키보드 접근 시 버튼 포커스를 강조한다. */
+  outline: 3px solid #ffe36e; /* [NEW] 접근성 있는 고대비 포커스를 제공한다. */
+  outline-offset: 2px; /* [NEW] 외곽선과 컨트롤 테두리 사이를 띄운다. */
+} /* [NEW] 포커스 표시를 끝낸다. */
+
+.seed-row button, /* [NEW] 랜덤 버튼을 눌러도 되는 상태로 표시한다. */
+.start-card > button { /* [NEW] 시작·이어하기 버튼의 공통 커서를 지정한다. */
+  padding: 0 14px; /* [NEW] 버튼 글자 양쪽에 여백을 둔다. */
+  color: #ffffff; /* [NEW] 버튼 문구를 밝게 표시한다. */
+  background: #344955; /* [NEW] 비주요 동작의 배경색이다. */
+  cursor: pointer; /* [NEW] 버튼이 상호작용 요소임을 알린다. */
+} /* [NEW] 시작 버튼 공통 스타일을 끝낸다. */
+
+.start-card .start-primary { /* [NEW] 월드 시작 또는 불러오기를 주요 동작으로 강조한다. */
+  border-color: #ffe36e; /* [NEW] 주요 동작에 따뜻한 테두리를 준다. */
+  color: #1b2428; /* [NEW] 밝은 버튼 배경과 글자 대비를 유지한다. */
+  background: #ffe36e; /* [NEW] 다음 단계 버튼을 쉽게 찾게 한다. */
+  font-weight: 700; /* [NEW] 주요 동작 텍스트를 강조한다. */
+} /* [NEW] 주요 버튼 스타일을 끝낸다. */
+
+.start-card button:disabled { /* [NEW] 저장소 준비 전 버튼을 비활성화한다. */
+  opacity: 0.48; /* [NEW] 실행할 수 없는 상태임을 표현한다. */
+  cursor: not-allowed; /* [NEW] 비활성 상태 커서를 사용한다. */
+} /* [NEW] 비활성 버튼 스타일을 끝낸다. */
+
+.start-status.is-error { /* [NEW] 저장소 또는 입력 오류를 구분해 알린다. */
+  color: #ffaaa0; /* [NEW] 오류 메시지에 충분한 색 대비를 준다. */
+} /* [NEW] 시작 오류 상태 스타일을 끝낸다. */
+
+.save-status { /* [NEW] 플레이 중 자동 저장 상태를 화면 오른쪽 위에 표시한다. */
+  position: fixed; /* [NEW] 월드 시점과 무관하게 HUD 위에 둔다. */
+  top: 16px; /* [NEW] 상단 가장자리에서 여백을 둔다. */
+  right: 16px; /* [NEW] 다른 HUD 왼쪽 패널과 분리한다. */
+  z-index: 4; /* [NEW] 청크 메시보다 위에 표시한다. */
+  margin: 0; /* [NEW] 문단 기본 여백을 없앤다. */
+  padding: 7px 10px; /* [NEW] 상태 문구를 읽기 편하게 감싼다. */
+  border: 1px solid rgb(255 255 255 / 30%); /* [NEW] 반투명 패널 경계를 만든다. */
+  border-radius: 6px; /* [NEW] 상태 패널 모서리를 부드럽게 한다. */
+  color: #e8f4e8; /* [NEW] 정상 저장 문구를 밝은 녹색 계열로 표시한다. */
+  background: rgb(12 25 36 / 78%); /* [NEW] 배경 위에서도 읽히게 한다. */
+  font-size: 12px; /* [NEW] 장면을 가리지 않도록 작게 둔다. */
+  pointer-events: none; /* [NEW] 상태가 마우스 조작을 막지 않게 한다. */
+} /* [NEW] 저장 상태 스타일을 끝낸다. */
+
+.save-status.is-error { /* [NEW] 저장 실패를 일반 진행 상태와 구분한다. */
+  color: #ffaaa0; /* [NEW] 실패를 사용자에게 명확히 표시한다. */
+} /* [NEW] 저장 오류 상태 스타일을 끝낸다. */
+
+.pause-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  color: #ffffff;
+  background: rgb(0 0 0 / 48%);
+}
+
+#pause-menu[hidden] {
+  display: none;
+}
+
+.pause-card {
+  display: grid;
+  gap: 12px;
+  width: min(440px, 100%);
+  padding: 24px;
+  border: 2px solid #d3c6a5;
+  border-radius: 4px;
+  background: rgb(37 34 29 / 96%);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
+}
+
+.pause-card h1 {
+  margin: 0;
+  text-align: center;
+  font-size: 24px;
+}
+
+.pause-copy,
+.pause-status,
+.pause-hint {
+  margin: 0;
+  color: #ded8c9;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.pause-resume {
+  min-height: 42px;
+  border: 1px solid #c5b27d;
+  border-radius: 3px;
+  color: #ffffff;
+  background: #51493c;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pause-resume:hover {
+  background: #685d4b;
+}
+
+.pause-resume:focus-visible {
+  outline: 3px solid #ffe36e;
+  outline-offset: 2px;
+}
+
+.render-distance-control {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  margin-top: 2px;
+  color: #e2edf3;
+  font-size: 13px;
+  pointer-events: auto;
+}
+
+.render-distance-control input {
+  width: 100%;
+  accent-color: #ffe36e;
+  cursor: pointer;
+}
+
+.crosshair { /* [NEW] PointerLock 중 조준점을 화면 중앙에 고정한다. */
+  position: fixed; /* [NEW] 카메라 회전이나 HUD 크기에 영향받지 않게 화면 기준으로 둔다. */
+  top: 50%; /* [NEW] 조준점을 세로 중앙에 맞춘다. */
+  left: 50%; /* [NEW] 조준점을 가로 중앙에 맞춘다. */
+  z-index: 2; /* [NEW] 조준점이 장면 위에 보이도록 한다. */
+  display: none; /* [NEW] 게임 조작 중이 아닐 때는 숨긴다. */
+  width: 14px; /* [NEW] 중앙 가로선 길이다. */
+  height: 14px; /* [NEW] 중앙 세로선 길이다. */
+  transform: translate(-50%, -50%); /* [NEW] 조준점 중심을 화면 정중앙에 둔다. */
+  pointer-events: none; /* [NEW] 조준점이 마우스 입력을 가로채지 않는다. */
+} /* [NEW] 조준점 위치 설정을 끝낸다. */
+
+.crosshair::before, /* [NEW] 조준점의 가로 막대를 만든다. */
+.crosshair::after { /* [NEW] 조준점의 세로 막대를 만든다. */
+  position: absolute; /* [NEW] 두 막대를 조준점 중심에 겹쳐 배치한다. */
+  top: 50%; /* [NEW] 막대를 세로 중앙으로 맞춘다. */
+  left: 50%; /* [NEW] 막대를 가로 중앙으로 맞춘다. */
+  content: ''; /* [NEW] 장식용 막대 요소를 생성한다. */
+  border: 1px solid rgb(0 0 0 / 65%); /* [NEW] 밝고 어두운 블록 위에서도 대비를 준다. */
+  background: #ffffff; /* [NEW] 중앙 조준점을 밝게 표시한다. */
+  transform: translate(-50%, -50%); /* [NEW] 각 막대 중심을 화면 중앙에 맞춘다. */
+} /* [NEW] 조준 막대 공통 모양을 끝낸다. */
+
+.crosshair::before { /* [NEW] 가로 조준 막대를 지정한다. */
+  width: 14px; /* [NEW] 가로 막대 길이를 지정한다. */
+  height: 2px; /* [NEW] 가로 막대 두께를 지정한다. */
+} /* [NEW] 가로 막대를 끝낸다. */
+
+.crosshair::after { /* [NEW] 세로 조준 막대를 지정한다. */
+  width: 2px; /* [NEW] 세로 막대 두께를 지정한다. */
+  height: 14px; /* [NEW] 세로 막대 길이를 지정한다. */
+} /* [NEW] 세로 막대를 끝낸다. */
+
+.crosshair.is-visible { /* [NEW] HUD가 포인터 잠금 상태를 반영할 때 조준점을 드러낸다. */
+  display: block; /* [NEW] 화면 중앙 조준점을 보이게 한다. */
+} /* [NEW] 잠금 상태 조준점 표시를 끝낸다. */
+
+.hotbar-group {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  z-index: 2; /* [NEW] 블록 슬롯이 장면 위에 보이게 한다. */
+  display: flex; /* [NEW] 아홉 칸을 가로로 정렬한다. */
+  align-items: flex-end;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+.hotbar { /* [NEW] 아홉 슬롯을 화면 아래 가운데에 고정한다. */
+  position: relative;
+  display: flex; /* [NEW] 아홉 칸을 가로로 정렬한다. */
+  gap: 4px; /* [NEW] 슬롯 테두리가 서로 붙지 않게 간격을 둔다. */
+  padding: 6px; /* [NEW] 슬롯 둘레에 어두운 배경 테두리를 만든다. */
+  border: 1px solid rgb(255 255 255 / 35%); /* [NEW] 반투명한 바깥 경계를 표시한다. */
+  border-radius: 6px; /* [NEW] 패널 모서리를 부드럽게 한다. */
+  background: rgb(12 20 28 / 78%); /* [NEW] 블록 색이 어떤 배경에서도 보이게 한다. */
+} /* [NEW] 핫바 컨테이너 설정을 끝낸다. */
+
+.offhand-slot {
+  position: relative;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 2px solid rgb(255 255 255 / 45%);
+  border-radius: 4px;
+  background: rgb(12 20 28 / 78%);
+}
+
+.offhand-key {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  color: #ffffff;
+  font-size: 10px;
+  text-shadow: 0 1px 2px #000000;
+}
+
+.offhand-icon {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.offhand-count {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px #000000;
+}
+
+.hotbar-slot { /* [NEW] 숫자와 블록 견본을 담는 개별 선택 칸이다. */
+  position: relative; /* [NEW] 숫자를 슬롯 모서리에 배치하는 기준이다. */
+  display: grid; /* [NEW] 색상 견본을 가운데에 정렬한다. */
+  width: 48px; /* [NEW] 작은 화면에서도 읽을 수 있는 슬롯 너비다. */
+  height: 48px; /* [NEW] 숫자키 선택을 알아보기 쉬운 슬롯 높이다. */
+  place-items: center; /* [NEW] 색상 견본을 슬롯 가운데에 둔다. */
+  padding: 5px; /* [NEW] 아이콘이 테두리에 붙지 않게 한다. */
+  border: 2px solid rgb(255 255 255 / 35%); /* [NEW] 비선택 슬롯 경계를 표시한다. */
+  border-radius: 4px; /* [NEW] 슬롯 외곽을 살짝 둥글게 한다. */
+  color: #ffffff; /* [NEW] 숫자 안내를 밝게 표시한다. */
+  background: rgb(25 35 44 / 88%); /* [NEW] 아이콘 뒤에 어두운 대비색을 둔다. */
+  cursor: pointer; /* [NEW] 포인터 클릭으로도 슬롯을 선택할 수 있음을 알린다. */
+} /* [NEW] 슬롯 기본 모양을 끝낸다. */
+
+.hotbar-slot.is-selected { /* [NEW] 현재 설치할 블록 슬롯을 강조한다. */
+  border-color: #ffe36e; /* [NEW] 선택 칸에 밝은 테두리를 적용한다. */
+  box-shadow: 0 0 0 1px #171717, 0 0 10px rgb(255 227 110 / 65%); /* [NEW] 선택 상태가 장면 위에서도 분명하게 보인다. */
+  transform: translateY(-3px); /* [NEW] 선택 칸을 살짝 들어 올린다. */
+} /* [NEW] 선택 슬롯 표시를 끝낸다. */
+
+.hotbar-number { /* [NEW] 슬롯의 숫자 단축키를 왼쪽 위에 표시한다. */
+  position: absolute; /* [NEW] 아이콘과 겹치지 않게 모서리에 고정한다. */
+  top: 2px; /* [NEW] 슬롯 위쪽에서 작은 여백을 둔다. */
+  left: 4px; /* [NEW] 슬롯 왼쪽에서 작은 여백을 둔다. */
+  font-size: 10px; /* [NEW] 블록 견본보다 작게 표시한다. */
+  line-height: 1; /* [NEW] 글자 상자 높이를 줄인다. */
+  text-shadow: 0 1px 2px #000000; /* [NEW] 밝은 아이콘 배경과 구분한다. */
+} /* [NEW] 핫바 숫자 설정을 끝낸다. */
+
+.hotbar-icon { /* [NEW] 블록 종류를 색상 견본으로 표시한다. */
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+} /* [NEW] 절차 생성 입체 아이콘을 선명하게 표시한다. */
+
+.hotbar-count { /* [NEW] 핫바 스택 수량을 우측 아래에 표시한다. */
+  position: absolute; /* [NEW] 아이콘과 겹치지 않게 슬롯 기준으로 고정한다. */
+  right: 3px; /* [NEW] 슬롯 오른쪽 테두리에서 여백을 둔다. */
+  bottom: 2px; /* [NEW] 슬롯 아래쪽에 수량을 맞춘다. */
+  color: #ffffff; /* [NEW] 수량을 밝게 표시한다. */
+  font-size: 12px; /* [NEW] 작은 슬롯에서 읽기 쉬운 크기다. */
+  font-weight: 700; /* [NEW] 블록 위에서도 수량을 식별하게 한다. */
+  line-height: 1; /* [NEW] 숫자 영역 높이를 줄인다. */
+  text-shadow: 0 1px 3px #000000; /* [NEW] 색상 견본과 숫자 대비를 유지한다. */
+} /* [NEW] 핫바 수량 표시를 끝낸다. */
+
+.inventory-panel { /* [NEW] 인벤토리 열림 동안 캔버스 조작을 막는 화면 덮개다. */
+  position: fixed; /* [NEW] 전체 화면을 덮어 포인터 입력을 메뉴에 고정한다. */
+  inset: 0; /* [NEW] 화면 네 가장자리를 모두 채운다. */
+  z-index: 8; /* [NEW] 핫바와 월드 메시보다 앞에 표시한다. */
+  display: grid; /* [NEW] 인벤토리 카드를 화면 중앙에 배치한다. */
+  place-items: center; /* [NEW] 패널을 가로세로 중앙에 둔다. */
+  padding: 18px; /* [NEW] 좁은 화면에서 카드가 가장자리에 닿지 않게 한다. */
+  background: rgb(7 13 18 / 72%); /* [NEW] 플레이를 잠시 멈춘 상태를 시각적으로 표시한다. */
+} /* [NEW] 인벤토리 오버레이 스타일을 끝낸다. */
+
+#inventory-panel[hidden] { /* [NEW] 기본 display 설정이 hidden 상태를 덮지 않게 한다. */
+  display: none; /* [NEW] 닫힌 인벤토리를 화면과 입력에서 제거한다. */
+} /* [NEW] 숨김 인벤토리 처리를 끝낸다. */
+
+.inventory-card { /* [NEW] 슬롯과 제작법을 담는 중앙 메뉴 패널이다. */
+  width: min(680px, 100%); /* [NEW] 데스크톱에서 충분한 슬롯 폭을 확보한다. */
+  max-height: min(92vh, 760px); /* [NEW] 좁은 화면에서 화면 밖으로 넘치지 않게 한다. */
+  overflow: auto; /* [NEW] 작은 화면에서 메뉴 내용만 스크롤한다. */
+  padding: 20px; /* [NEW] 패널 내용과 가장자리 사이에 여백을 둔다. */
+  border: 2px solid #d3c6a5; /* [NEW] 픽셀 UI처럼 단단한 테두리를 만든다. */
+  border-radius: 8px; /* [NEW] 모서리를 약하게 둥글린다. */
+  color: #ffffff; /* [NEW] 어두운 패널 위에 밝은 글씨를 쓴다. */
+  background: #33302b; /* [NEW] 인벤토리에 흙빛 픽셀 패널 색을 적용한다. */
+  box-shadow: 0 18px 50px rgb(0 0 0 / 55%); /* [NEW] 월드 위의 메뉴를 분명하게 구분한다. */
+} /* [NEW] 인벤토리 패널 스타일을 끝낸다. */
+
+.inventory-header { /* [NEW] 제목과 닫기 버튼을 양쪽에 배치한다. */
+  display: flex; /* [NEW] 제목과 버튼을 한 행으로 정렬한다. */
+  align-items: center; /* [NEW] 제목과 닫기 버튼의 세로 중심을 맞춘다. */
+  justify-content: space-between; /* [NEW] 제목은 왼쪽, 닫기는 오른쪽에 둔다. */
+  gap: 12px; /* [NEW] 작은 창에서도 버튼과 제목이 부딪히지 않게 한다. */
+} /* [NEW] 인벤토리 헤더 배치를 끝낸다. */
+
+.inventory-header h2, /* [NEW] 제목과 제작 영역 제목의 기본 여백을 없앤다. */
+.recipe-section h3 { /* [NEW] 패널 그리드 간격으로 제목 주변 여백을 관리한다. */
+  margin: 0; /* [NEW] 기본 제목 여백을 제거한다. */
+} /* [NEW] 인벤토리 제목 여백을 끝낸다. */
+
+.inventory-close { /* [NEW] 마우스로 메뉴를 닫는 작은 버튼이다. */
+  width: 36px; /* [NEW] 닫기 버튼의 고정 가로 크기다. */
+  height: 36px; /* [NEW] 포인터로 누르기 쉬운 버튼 높이다. */
+  border: 1px solid #a99a78; /* [NEW] 패널 안에서 버튼 경계를 표시한다. */
+  border-radius: 4px; /* [NEW] 버튼 모서리를 살짝 둥글린다. */
+  color: #ffffff; /* [NEW] 닫기 기호를 밝게 표시한다. */
+  background: #51493c; /* [NEW] 메뉴 배경보다 밝은 버튼색을 사용한다. */
+  font-size: 24px; /* [NEW] × 기호를 눈에 띄게 한다. */
+  cursor: pointer; /* [NEW] 클릭 가능한 컨트롤임을 알린다. */
+} /* [NEW] 인벤토리 닫기 버튼 스타일을 끝낸다. */
+
+.inventory-help, /* [NEW] 메뉴 안내와 제작 상태 문구를 공통 스타일로 표시한다. */
+.inventory-message, /* [NEW] 조합 결과 및 슬롯 교환 결과를 보여준다. */
+.inventory-hint { /* [NEW] 키보드 조작 안내를 표시한다. */
+  margin: 8px 0; /* [NEW] 안내 문단 주변 여백을 줄인다. */
+  color: #ded8c9; /* [NEW] 제목보다 차분한 보조 색상이다. */
+  font-size: 13px; /* [NEW] 슬롯 배치를 방해하지 않도록 작게 둔다. */
+  line-height: 1.4; /* [NEW] 여러 줄 안내의 가독성을 높인다. */
+} /* [NEW] 인벤토리 안내 문구를 끝낸다. */
+
+.inventory-grid { /* [NEW] 36개 슬롯을 9열로 정렬한다. */
+  display: grid; /* [NEW] 슬롯을 정렬된 격자로 배치한다. */
+  grid-template-columns: repeat(9, minmax(0, 1fr)); /* [NEW] 4줄 9칸 인벤토리를 만든다. */
+  gap: 5px; /* [NEW] 슬롯 테두리끼리 붙지 않게 한다. */
+  margin-top: 12px; /* [NEW] 안내와 슬롯 사이에 간격을 둔다. */
+  padding: 8px; /* [NEW] 그리드 외곽에 패널 여백을 둔다. */
+  border: 1px solid #827762; /* [NEW] 슬롯 영역을 제작 영역과 구분한다. */
+  background: #292722; /* [NEW] 슬롯 뒤에 어두운 대비색을 둔다. */
+} /* [NEW] 인벤토리 그리드 배치를 끝낸다. */
+
+.inventory-slot { /* [NEW] 아이템 색상과 스택 수량을 담는 슬롯이다. */
+  position: relative; /* [NEW] 수량 숫자를 오른쪽 아래에 고정한다. */
+  display: grid; /* [NEW] 아이콘을 가운데 정렬한다. */
+  min-width: 0; /* [NEW] 좁은 화면에서 열 너비를 넘지 않게 한다. */
+  aspect-ratio: 1; /* [NEW] 슬롯을 정사각형으로 유지한다. */
+  place-items: center; /* [NEW] 아이콘을 슬롯 중심에 둔다. */
+  padding: 3px; /* [NEW] 아이콘과 테두리 사이에 작은 여백을 둔다. */
+  border: 2px solid #766c59; /* [NEW] 빈 슬롯에도 픽셀 테두리를 표시한다. */
+  border-radius: 3px; /* [NEW] 모서리를 약하게 둥글린다. */
+  color: #ffffff; /* [NEW] 아이콘과 숫자를 밝게 표시한다. */
+  background: #454138; /* [NEW] 빈 슬롯을 흙빛 회색으로 표현한다. */
+  cursor: pointer; /* [NEW] 클릭으로 슬롯을 교환할 수 있음을 알린다. */
+} /* [NEW] 슬롯 기본 모양을 끝낸다. */
+
+.inventory-slot.is-hotbar-slot { /* [NEW] 첫 9개 핫바 칸을 보관 칸과 구분한다. */
+  border-color: #c5b27d; /* [NEW] 핫바 슬롯 테두리를 밝게 표시한다. */
+} /* [NEW] 핫바 강조를 끝낸다. */
+
+.inventory-slot:focus-visible, /* [NEW] 키보드로 선택한 슬롯의 포커스를 표시한다. */
+.recipe-button:focus-visible, /* [NEW] 키보드로 선택한 레시피의 포커스를 표시한다. */
+.inventory-close:focus-visible { /* [NEW] 닫기 버튼 포커스도 일관되게 표시한다. */
+  outline: 3px solid #ffe36e; /* [NEW] 고대비 키보드 포커스를 제공한다. */
+  outline-offset: 2px; /* [NEW] 외곽선과 컨트롤 사이 간격을 둔다. */
+} /* [NEW] 인벤토리 키보드 포커스 표시를 끝낸다. */
+
+.inventory-icon { /* [NEW] 아이템 이름 첫 글자와 재질색을 표현한다. */
+  display: grid; /* [NEW] 문자를 아이콘 중앙에 배치한다. */
+  width: 72%; /* [NEW] 슬롯 안쪽에 여백을 둔다. */
+  height: 72%; /* [NEW] 슬롯 안쪽에 여백을 둔다. */
+  place-items: center; /* [NEW] 이름 첫 글자를 정중앙에 둔다. */
+  border: 2px solid rgb(255 255 255 / 55%); /* [NEW] 아이콘과 슬롯 배경을 구분한다. */
+  color: #ffffff; /* [NEW] 첫 글자를 밝게 표시한다. */
+  font-size: clamp(11px, 2vw, 18px); /* [NEW] 작은 화면에 맞춰 글자 크기를 조절한다. */
+  font-weight: 700; /* [NEW] 픽셀 아이콘 문자를 강조한다. */
+  text-shadow: 0 1px 2px #000000; /* [NEW] 아이콘 위 문자 대비를 유지한다. */
+} /* [NEW] 인벤토리 아이콘 스타일을 끝낸다. */
+
+.inventory-count { /* [NEW] 스택 수량을 슬롯 오른쪽 아래에 표시한다. */
+  position: absolute; /* [NEW] 슬롯 모서리에 붙여 표시한다. */
+  right: 3px; /* [NEW] 오른쪽 테두리 안쪽 여백이다. */
+  bottom: 2px; /* [NEW] 아래쪽 테두리 안쪽 여백이다. */
+  font-size: clamp(10px, 1.5vw, 13px); /* [NEW] 숫자가 슬롯 안에 들어오도록 조절한다. */
+  font-weight: 700; /* [NEW] 작은 숫자도 잘 보이게 한다. */
+  text-shadow: 0 1px 3px #000000; /* [NEW] 색상 아이콘과 숫자 대비를 유지한다. */
+} /* [NEW] 인벤토리 수량 표시를 끝낸다. */
+
+.recipe-section { /* [NEW] 제작 레시피를 슬롯 아래에 배치한다. */
+  margin-top: 15px; /* [NEW] 슬롯과 제작 영역을 분리한다. */
+} /* [NEW] 제작 영역 간격을 끝낸다. */
+
+.recipe-section h3 { /* [NEW] 제작 영역 제목을 표시한다. */
+  margin-bottom: 8px; /* [NEW] 제목과 버튼 사이를 띄운다. */
+  font-size: 15px; /* [NEW] 작은 보조 제목으로 표시한다. */
+} /* [NEW] 제작 제목 설정을 끝낸다. */
+
+.recipe-list { /* [NEW] 제작 버튼을 세로 목록으로 정렬한다. */
+  display: grid; /* [NEW] 버튼을 카드 안쪽 너비에 맞춘다. */
+  gap: 6px; /* [NEW] 각 레시피 사이에 클릭 여백을 둔다. */
+} /* [NEW] 레시피 목록을 끝낸다. */
+
+.recipe-button { /* [NEW] 재료와 결과를 보여주는 조합 버튼이다. */
+  min-height: 38px; /* [NEW] 마우스로 쉽게 누를 수 있는 높이다. */
+  padding: 7px 10px; /* [NEW] 레시피 글자 주변의 여백이다. */
+  border: 1px solid #9a8b6d; /* [NEW] 어두운 패널 위 버튼 경계를 표시한다. */
+  border-radius: 4px; /* [NEW] 버튼 모서리를 약하게 둥글린다. */
+  color: #ffffff; /* [NEW] 레시피 문구를 밝게 표시한다. */
+  background: #51493c; /* [NEW] 제작 버튼 배경색이다. */
+  text-align: left; /* [NEW] 재료 순서를 읽기 쉽게 왼쪽 정렬한다. */
+  cursor: pointer; /* [NEW] 클릭 가능한 제작법임을 알린다. */
+} /* [NEW] 제작 버튼 스타일을 끝낸다. */
+
+.recipe-button:hover, /* [NEW] 포인터가 올라간 버튼을 밝힌다. */
+.inventory-close:hover { /* [NEW] 닫기 버튼도 같은 반응을 보인다. */
+  background: #685d4b; /* [NEW] 상호작용 중인 컨트롤을 구분한다. */
+} /* [NEW] 인벤토리 버튼 hover 효과를 끝낸다. */
+
+.debug-overlay { /* [NEW] F3 디버그 상태를 화면 오른쪽 위에 고정한다. */
+  position: fixed; /* [NEW] 장면 이동과 무관하게 화면에 남긴다. */
+  top: 58px; /* [NEW] 저장 상태와 겹치지 않도록 아래에 배치한다. */
+  right: 16px; /* [NEW] 왼쪽 HUD와 겹치지 않도록 오른쪽에 둔다. */
+  z-index: 3; /* [NEW] 정보가 장면과 핫바 위에 보이게 한다. */
+  min-width: 260px; /* [NEW] XYZ와 조준 블록 좌표를 읽기 쉽게 정렬한다. */
+  margin: 0; /* [NEW] pre 기본 여백을 제거한다. */
+  padding: 10px 12px; /* [NEW] 텍스트 둘레에 읽기 편한 여백을 둔다. */
+  border: 1px solid rgb(255 255 255 / 35%); /* [NEW] 반투명 패널 경계를 구분한다. */
+  border-radius: 6px; /* [NEW] 패널 모서리를 부드럽게 한다. */
+  color: #ffffff; /* [NEW] 모든 디버그 정보를 밝게 표시한다. */
+  background: rgb(0 0 0 / 72%); /* [NEW] 복셀 배경과 높은 대비를 유지한다. */
+  font: 12px/1.6 Consolas, monospace; /* [NEW] 좌표 숫자를 고정폭으로 정렬한다. */
+  pointer-events: none; /* [NEW] 디버그 패널이 PointerLock 입력을 가로채지 않는다. */
+} /* [NEW] 디버그 패널 설정을 끝낸다. */
+
+@media (max-width: 560px) { /* [NEW] 작은 창에서도 아홉 슬롯이 화면 안에 들어오게 한다. */
+  .hotbar { /* [NEW] 작은 화면의 핫바 간격과 폭을 줄인다. */
+    gap: 2px; /* [NEW] 슬롯 사이 간격을 축소한다. */
+    padding: 4px; /* [NEW] 바깥 패널 여백을 줄인다. */
+  } /* [NEW] 모바일 핫바 배치를 끝낸다. */
+
+  .hotbar-group {
+    bottom: 14px;
+    gap: 4px;
+  }
+
+  .hotbar-slot { /* [NEW] 좁은 화면용 슬롯 크기다. */
+    width: 36px; /* [NEW] 아홉 칸 전체 폭을 줄인다. */
+    height: 42px; /* [NEW] 슬롯 높이를 조금 줄인다. */
+  } /* [NEW] 모바일 슬롯 크기를 끝낸다. */
+
+  .hotbar-icon { /* [NEW] 좁은 화면에서도 견본이 숫자를 가리지 않게 한다. */
+    width: 24px;
+    height: 24px;
+  } /* [NEW] 모바일 견본 크기를 끝낸다. */
+
+  .offhand-slot {
+    width: 40px;
+    height: 42px;
+  }
+
+  .offhand-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .inventory-card { /* [NEW] 좁은 화면에서는 메뉴 안쪽 여백을 줄인다. */
+    padding: 12px; /* [NEW] 9열 슬롯이 화면 안에 들어오도록 한다. */
+  } /* [NEW] 모바일 인벤토리 패널을 조정한다. */
+
+  .inventory-grid { /* [NEW] 좁은 화면에서 슬롯 간격을 줄인다. */
+    gap: 3px; /* [NEW] 작은 화면의 9열 폭을 확보한다. */
+    padding: 5px; /* [NEW] 슬롯 영역 외곽 여백을 줄인다. */
+  } /* [NEW] 모바일 슬롯 그리드를 조정한다. */
+
+  .debug-overlay { /* [NEW] 작은 화면에서 HUD와 디버그 패널이 충돌하지 않게 한다. */
+    top: 48px; /* [NEW] 저장 상태 바로 아래에 표시한다. */
+    right: 8px; /* [NEW] 화면 모서리 여백을 줄인다. */
+    bottom: auto;
+    min-width: 0; /* [NEW] 텍스트가 필요한 만큼만 너비를 사용한다. */
+    font-size: 10px; /* [NEW] 작은 화면에서 줄바꿈을 줄인다. */
+  } /* [NEW] 모바일 디버그 위치를 끝낸다. */
+
+  .save-status { /* [NEW] 작은 화면에서도 저장 상태를 상단에 유지한다. */
+    top: 8px;
+    right: 8px; /* [NEW] 작은 화면 여백을 줄인다. */
+    bottom: auto;
+  } /* [NEW] 모바일 저장 표시 위치를 끝낸다. */
+} /* [NEW] 작은 화면 스타일을 끝낸다. */
+
+.survival-hud {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  z-index: 2;
+  width: min(440px, calc(100vw - 24px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.vital-icons-row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 20px;
+}
+
+.vital-icons {
+  display: flex;
+  gap: 1px;
+}
+
+.vital-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}
+
+.oxygen-icons {
+  position: absolute;
+  right: 0;
+  bottom: 22px;
+  display: flex;
+  gap: 1px;
+}
+
+.oxygen-icons[hidden] {
+  display: none;
+}
+
+.experience-bar {
+  height: 7px;
+  margin-top: 5px;
+  overflow: hidden;
+  border: 1px solid rgb(17 24 17 / 90%);
+  background: rgb(15 22 17 / 86%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 80%);
+}
+
+.experience-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: #79c83e;
+}
+
+.damage-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.damage-overlay.is-flashing {
+  animation: damage-flash 180ms steps(2, end) infinite;
+}
+
+@keyframes damage-flash {
+  50% { background: rgb(195 20 24 / 24%); }
+}
+
+.death-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: #ffffff;
+  background: rgb(0 0 0 / 68%);
+  text-align: center;
+}
+
+.death-overlay[hidden] {
+  display: none;
+}
+
+.death-overlay h2,
+.death-overlay p {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .survival-hud {
+    bottom: 84px;
+    width: min(350px, calc(100vw - 18px));
+  }
+
+  .vital-icon {
+    width: 16px;
+    height: 16px;
+  }
+}
