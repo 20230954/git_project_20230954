@@ -1,0 +1,96 @@
+<!doctype html> <!-- [NEW] 표준 HTML 문서로 시작해 브라우저 호환성을 유지한다. -->
+<html lang="ko"> <!-- [NEW] 화면 보조 기술이 한국어로 읽도록 설정한다. -->
+<head> <!-- [NEW] 문서 설정을 시작한다. -->
+  <meta charset="UTF-8"> <!-- [NEW] 한글 문자가 깨지지 않도록 인코딩을 지정한다. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- [NEW] 화면 크기에 맞춰 페이지를 표시한다. -->
+  <meta name="theme-color" content="#87ceeb"> <!-- [NEW] 모바일 브라우저 주소 표시줄에 하늘색을 적용한다. -->
+  <title>Voxel World — 월드 스트리밍</title> <!-- [NEW] 현재 단계의 월드 스트리밍 테스트를 탭 제목에 알린다. --> <!-- [NEW] 테스트 HUD와 전체 화면 스타일을 불러온다. -->
+  <script type="module" crossorigin src="/assets/index-b_sh3bTv.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CPL-UiSP.css">
+</head> <!-- [NEW] 문서 설정을 닫는다. -->
+<body> <!-- [NEW] 게임 화면을 시작한다. -->
+  <main id="game-container" aria-label="복셀 월드"> <!-- [NEW] 렌더 캔버스의 위치와 접근성 이름을 제공한다. -->
+    <div id="game-ui" hidden> <!-- [NEW] 월드 선택을 마친 뒤에만 게임 HUD를 표시한다. -->
+      <section id="pause-menu" class="pause-menu" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="pause-card">
+          <h1 id="pause-title">게임 메뉴</h1>
+          <section class="pause-controls" aria-labelledby="pause-controls-title">
+            <h2 id="pause-controls-title">조작법</h2>
+            <ul class="pause-copy">
+              <li>WASD 이동 · Space 점프 · Shift 웅크리기</li>
+              <li>Ctrl 또는 W 두 번: 달리기</li>
+              <li>마우스 휠 또는 1~9: 핫바 선택</li>
+              <li>좌클릭 길게: 캐기 · 우클릭: 설치·먹기·사용</li>
+              <li>Q 버리기 · F 양손 바꾸기</li>
+              <li>E 인벤토리 · F3 좌표 표시 · F5 시점 전환</li>
+            </ul>
+          </section>
+          <p id="pointer-lock-status" class="pause-lock-status" role="status" aria-live="polite" hidden></p>
+          <p id="chunk-status" class="pause-status" role="status" aria-live="polite">월드 청크 로딩 중...</p>
+          <div class="render-distance-control">
+            <label for="render-distance">시야 거리 <output id="render-distance-value" for="render-distance">6</output>청크</label>
+            <input id="render-distance" type="range" min="4" max="12" step="1" value="6">
+          </div>
+          <button id="resume-game" class="pause-resume" type="button">게임으로 돌아가기</button>
+          <p class="pause-hint">Esc를 누르면 이 메뉴를 엽니다.</p>
+        </div>
+      </section>
+      <section class="survival-hud" aria-label="생존 상태">
+        <div class="vital-icons-row">
+          <div id="health-icons" class="vital-icons" role="meter" aria-label="체력" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"></div>
+          <div id="hunger-icons" class="vital-icons" role="meter" aria-label="허기" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"></div>
+          <div id="oxygen-icons" class="oxygen-icons" role="meter" aria-label="산소" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10" hidden></div>
+        </div>
+        <div id="experience-bar" class="experience-bar" role="meter" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="experience-fill" class="experience-fill"></span>
+        </div>
+      </section>
+      <div id="damage-overlay" class="damage-overlay" aria-hidden="true"></div>
+      <section id="death-overlay" class="death-overlay" role="status" aria-live="assertive" hidden>
+        <h2>쓰러졌습니다</h2>
+        <p>잠시 후 시작 지점에서 다시 시작합니다.</p>
+      </section>
+      <div id="crosshair" class="crosshair" aria-hidden="true"></div> <!-- [NEW] HUD가 제어할 중앙 조준점을 표시한다. -->
+      <div class="hotbar-group">
+        <div id="offhand-slot" class="offhand-slot" aria-label="보조 손 빈 슬롯">
+          <span class="offhand-key" aria-hidden="true">F</span>
+          <canvas id="offhand-icon" class="offhand-icon" width="48" height="48" aria-hidden="true"></canvas>
+          <span id="offhand-count" class="offhand-count"></span>
+        </div>
+        <div id="hotbar" class="hotbar" role="toolbar" aria-label="블록 선택 핫바"></div> <!-- [NEW] HUD가 생성할 1~9 블록 선택 슬롯을 담는다. -->
+      </div>
+      <section id="inventory-panel" class="inventory-panel" role="dialog" aria-modal="true" aria-labelledby="inventory-title" hidden> <!-- [NEW] E 키로 여는 전체 인벤토리 오버레이다. -->
+        <div class="inventory-card"> <!-- [NEW] 슬롯과 제작법을 담는 중앙 패널이다. -->
+          <header class="inventory-header"> <!-- [NEW] 제목과 닫기 버튼을 한 줄에 둔다. -->
+            <h2 id="inventory-title">인벤토리 · 간이 조합</h2> <!-- [NEW] 인벤토리와 제작 메뉴 제목이다. -->
+            <button id="inventory-close" class="inventory-close" type="button" aria-label="인벤토리 닫기">×</button> <!-- [NEW] 마우스로 메뉴를 닫는다. -->
+          </header> <!-- [NEW] 인벤토리 제목 영역을 닫는다. -->
+          <p class="inventory-help">보관 슬롯을 클릭하면 선택 핫바와 아이템을 교환합니다.</p> <!-- [NEW] 슬롯 이동 방법을 짧게 안내한다. -->
+          <div id="inventory-grid" class="inventory-grid" aria-label="36칸 인벤토리"></div> <!-- [NEW] 핫바와 보관 칸의 스택을 표시한다. -->
+          <div class="recipe-section"> <!-- [NEW] 기본 제작 레시피 묶음을 표시한다. -->
+            <h3>제작</h3> <!-- [NEW] 레시피 목록 제목이다. -->
+            <div id="recipe-list" class="recipe-list"></div> <!-- [NEW] UI 모듈이 제작 버튼을 채운다. -->
+          </div> <!-- [NEW] 제작 레시피 영역을 닫는다. -->
+          <p id="inventory-message" class="inventory-message" role="status" aria-live="polite"></p> <!-- [NEW] 제작 결과와 인벤토리 조작 상태를 안내한다. -->
+          <p class="inventory-hint">E 또는 Esc로 닫기 · 숫자키 1~9로 핫바 선택</p> <!-- [NEW] 메뉴 닫기와 핫바 선택 단축키를 알린다. -->
+        </div> <!-- [NEW] 인벤토리 중앙 패널을 닫는다. -->
+      </section> <!-- [NEW] 인벤토리 오버레이를 닫는다. -->
+    </div> <!-- [NEW] 게임 HUD 래퍼를 닫는다. -->
+    <section id="start-menu" class="start-menu" aria-labelledby="start-title"> <!-- [NEW] 월드 시드를 지정하거나 저장된 월드를 선택한다. -->
+      <form id="world-start-form" class="start-card"> <!-- [NEW] 시드 입력과 월드 시작 동작을 묶는다. -->
+        <h1 id="start-title">복셀 월드</h1> <!-- [NEW] 시작 화면 제목을 표시한다. -->
+        <p class="start-description">시드를 입력하거나 랜덤 시드를 생성하세요. 저장된 월드는 자동으로 이어집니다.</p> <!-- [NEW] 시드와 자동 저장 동작을 안내한다. -->
+        <label for="world-seed">월드 시드</label> <!-- [NEW] 시드 입력 목적을 보조 기술에 알린다. -->
+        <div class="seed-row"> <!-- [NEW] 입력창과 랜덤 생성 버튼을 한 줄에 배치한다. -->
+          <input id="world-seed" name="seed" type="text" maxlength="64" autocomplete="off" spellcheck="false" required> <!-- [NEW] 숫자 또는 문자열 시드를 받는다. -->
+          <button id="random-seed" type="button">랜덤</button> <!-- [NEW] 암호학적 난수로 새 숫자 시드를 채운다. -->
+        </div> <!-- [NEW] 시드 행을 닫는다. -->
+        <button id="start-world" class="start-primary" type="submit" disabled>월드 시작 / 불러오기</button> <!-- [NEW] 같은 시드의 저장 데이터를 불러오거나 새 월드를 시작한다. -->
+        <button id="continue-world" class="start-secondary" type="button" disabled>저장된 월드 이어하기</button> <!-- [NEW] 마지막 저장 월드로 바로 돌아간다. -->
+        <p id="start-status" class="start-status" role="status" aria-live="polite">IndexedDB 저장소 확인 중...</p> <!-- [NEW] 저장소 준비와 시드 오류를 안내한다. -->
+      </form> <!-- [NEW] 월드 시작 폼을 닫는다. -->
+    </section> <!-- [NEW] 시작 오버레이를 닫는다. -->
+    <p id="save-status" class="save-status" role="status" aria-live="polite" hidden>저장 대기 중</p> <!-- [NEW] 자동 저장 성공 또는 오류를 게임 화면에 알린다. -->
+  </main> <!-- [NEW] 게임 화면 영역을 닫는다. --> <!-- [NEW] Vite가 TypeScript 시작 모듈을 변환해 실행한다. -->
+</body> <!-- [NEW] 게임 화면을 닫는다. -->
+</html> <!-- [NEW] HTML 문서를 끝낸다. -->
