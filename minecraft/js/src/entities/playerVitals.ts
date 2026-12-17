@@ -32,6 +32,7 @@ export class PlayerVitals {
     return this.damageImmunitySeconds > 0;
   }
 
+
   update(deltaSeconds: number): void {
     if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) {
       throw new RangeError(`플레이어 상태 갱신 시간이 유효하지 않습니다: ${deltaSeconds}`);

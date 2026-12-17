@@ -5,6 +5,9 @@ import { BlockId } from '../engine/constants'; // [NEW] 블록 아이템 ID와 �
 export enum CraftItemId { // [NEW] 간이 제작으로 얻는 비블록 아이템을 정의한다.
   Stick = 'stick', // [NEW] 판자로 제작하는 막대기 아이템이다.
   CraftingTable = 'crafting_table', // [NEW] 판자로 제작하는 작업대 아이템이다.
+  Coal = 'coal',
+  RawIron = 'raw_iron',
+  Diamond = 'diamond',
   RawMeat = 'raw_meat',
   RottenFlesh = 'rotten_flesh',
 } // [NEW] 제작 아이템 ID를 끝낸다.
@@ -51,7 +54,7 @@ const BLOCK_ITEM_DISPLAY: Readonly<Partial<Record<BlockId, { readonly label: str
 // [NEW] 알려진 아이템 ID만 저장 데이터와 제작 입력으로 허용한다.
 export function isInventoryItemId(value: unknown): value is InventoryItemId { // [NEW] 저장소에서 읽은 런타임 값을 좁힌다.
   if (typeof value === 'string') { // [NEW] 제작 아이템은 문자열 ID로 저장한다.
-    return value === CraftItemId.Stick || value === CraftItemId.CraftingTable || value === CraftItemId.RawMeat || value === CraftItemId.RottenFlesh; // [NEW] 등록된 제작 아이템만 허용한다.
+    return value === CraftItemId.Stick || value === CraftItemId.CraftingTable || value === CraftItemId.RawMeat || value === CraftItemId.RottenFlesh || value === CraftItemId.Coal || value === CraftItemId.RawIron || value === CraftItemId.Diamond; // [NEW] 등록된 제작 아이템만 허용한다.
   } // [NEW] 문자열 ID 검사를 끝낸다.
   return typeof value === 'number' && Number.isInteger(value) && value >= BlockId.Grass && value <= BlockId.Planks && value !== BlockId.Water; // [NEW] 공기와 물을 제외한 유효 블록 아이템만 허용한다.
 } // [NEW] 아이템 ID 검증을 끝낸다.
@@ -75,6 +78,9 @@ export function getInventoryItemLabel(itemId: InventoryItemId): string { // [NEW
   if (itemId === CraftItemId.RottenFlesh) {
     return '썩은 살점';
   }
+  if (itemId === CraftItemId.Coal) return '석탄';
+  if (itemId === CraftItemId.RawIron) return '철 원석';
+  if (itemId === CraftItemId.Diamond) return '다이아몬드';
   const display = BLOCK_ITEM_DISPLAY[itemId]; // [NEW] 블록 이름을 표시 테이블에서 찾는다.
   if (!display) { // [NEW] 테이블 누락을 이름 없는 아이템으로 숨기지 않는다.
     throw new RangeError(`인벤토리 표시 이름이 정의되지 않은 아이템입니다: ${itemId}`); // [NEW] 개발 중 누락된 블록 정보를 알린다.
@@ -96,6 +102,9 @@ export function getInventoryItemColor(itemId: InventoryItemId): string { // [NEW
   if (itemId === CraftItemId.RottenFlesh) {
     return '#6d493e';
   }
+  if (itemId === CraftItemId.Coal) return '#20252a';
+  if (itemId === CraftItemId.RawIron) return '#c38355';
+  if (itemId === CraftItemId.Diamond) return '#55e6e2';
   const display = BLOCK_ITEM_DISPLAY[itemId]; // [NEW] 블록 색상을 표시 테이블에서 찾는다.
   if (!display) { // [NEW] 매핑 누락을 임의의 색으로 숨기지 않는다.
     throw new RangeError(`인벤토리 표시 색이 정의되지 않은 아이템입니다: ${itemId}`); // [NEW] 개발 중 매핑 오류를 알린다.

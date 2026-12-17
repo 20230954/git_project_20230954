@@ -518,6 +518,7 @@ export class World { // [NEW] 현재 시야 안의 청크와 월드 시드를 �
   // [NEW] 마지막 단계에서 경계 연속 나무와 바이옴별 선인장을 놓는다.
   private generateStructures(chunk: Chunk, worldOriginX: number, worldOriginZ: number, surfaceHeights: Int16Array, biomes: BiomeId[]): void { // [NEW] 지형과 광맥이 완료된 뒤 구조물을 생성한다.
     this.generateTrees(chunk, worldOriginX, worldOriginZ); // [NEW] 주변 후보를 검사해 경계 양쪽에 동일한 나뭇잎을 만든다.
+    this.generateCabins(chunk, worldOriginX, worldOriginZ); // [NEW] 평원에 결정론적인 작은 오두막을 배치해 마을 느낌을 더한다.
     for (let localZ = 0; localZ < CHUNK_DEPTH; localZ += 1) { // [NEW] 사막 선인장 후보의 모든 z 좌표를 검사한다.
       for (let localX = 0; localX < CHUNK_WIDTH; localX += 1) { // [NEW] 현재 줄의 모든 x 좌표를 검사한다.
         const columnIndex = localZ * CHUNK_WIDTH + localX; // [NEW] 지표·바이옴 배열에서 열 정보를 찾는다.
@@ -539,6 +540,106 @@ export class World { // [NEW] 현재 시야 안의 청크와 월드 시드를 �
       } // [NEW] 현재 행의 선인장 배치를 끝낸다.
     } // [NEW] 청크 선인장 배치를 끝낸다.
   } // [NEW] 구조물 생성 단계를 끝낸다.
+
+  // [NEW] 평원에 작은 목조 오두막을 생성해 탐험 목표와 마인크래프트식 구조물을 제공한다.
+  private generateCabins(chunk: Chunk, worldOriginX: number, worldOriginZ: number): void { // [NEW] 청크 경계를 넘어가는 오두막도 각 청크에서 동일하게 재현한다.
+    const cellSize = 48; // [NEW] 오두막 후보 사이의 월드 간격이다.
+    const structureMargin = 5; // [NEW] 오두막 반경만큼 인접 후보를 함께 검사한다.
+    const minimumCellX = Math.floor((worldOriginX - structureMargin) / cellSize); // [NEW] 청크 서쪽에 걸치는 후보 셀을 포함한다.
+    const maximumCellX = Math.floor((worldOriginX + CHUNK_WIDTH - 1 + structureMargin) / cellSize); // [NEW] 청크 동쪽에 걸치는 후보 셀을 포함한다.
+    const minimumCellZ = Math.floor((worldOriginZ - structureMargin) / cellSize); // [NEW] 청크 북쪽에 걸치는 후보 셀을 포함한다.
+    const maximumCellZ = Math.floor((worldOriginZ + CHUNK_DEPTH - 1 + structureMargin) / cellSize); // [NEW] 청크 남쪽에 걸치는 후보 셀을 포함한다.
+    for (let cellZ = minimumCellZ; cellZ <= maximumCellZ; cellZ += 1) { // [NEW] 후보 셀의 z축을 순회한다.
+      for (let cellX = minimumCellX; cellX <= maximumCellX; cellX += 1) { // [NEW] 후보 셀의 x축을 순회한다.
+        const cabinHash = hash2D(cellX, cellZ, this.seed ^ 0x6f3a91c); // [NEW] 시드와 셀 좌표로 구조물 존재 여부를 고정한다.
+        if (cabinHash % 1000 >= 180) { // [NEW] 넓은 평원에 드문드문 오두막을 배치한다.
+          continue; // [NEW] 이번 셀에는 구조물을 만들지 않는다.
+        } // [NEW] 구조물 확률 판정을 끝낸다.
+        const rootWorldX = cellX * cellSize + 16 + (cabinHash % 12); // [NEW] 셀 안에서 오두막 중심 x를 결정한다.
+        const rootWorldZ = cellZ * cellSize + 16 + ((cabinHash >>> 8) % 12); // [NEW] 셀 안에서 오두막 중심 z를 결정한다.
+        if (rootWorldX < worldOriginX - structureMargin || rootWorldX >= worldOriginX + CHUNK_WIDTH + structureMargin || rootWorldZ < worldOriginZ - structureMargin || rootWorldZ >= worldOriginZ + CHUNK_DEPTH + structureMargin) { // [NEW] 현재 청크에 영향을 주는 후보만 남긴다.
+          continue; // [NEW] 다른 청크에만 있는 오두막은 생략한다.
+        } // [NEW] 후보 영향 범위 검사를 끝낸다.
+        if (this.getBiomeAt(rootWorldX, rootWorldZ) !== BiomeId.Plains) { // [NEW] 오두막은 평원 바이옴에만 만든다.
+          continue; // [NEW] 사막과 타이가 구조물은 별도 생성을 위해 비워 둔다.
+        } // [NEW] 평원 바이옴 검사를 끝낸다.
+        const surfaceY = this.getSurfaceHeight(rootWorldX, rootWorldZ); // [NEW] 오두막 바닥 높이를 조회한다.
+        if (surfaceY <= SEA_LEVEL + 3 || surfaceY + 7 >= CHUNK_HEIGHT) { // [NEW] 물가와 청크 천장에 구조물을 만들지 않는다.
+          continue; // [NEW] 구조물 높이가 안전하지 않으면 건너뛴다.
+        } // [NEW] 오두막 높이 검사를 끝낸다.
+        let isFlat = true; // [NEW] 오두막 바닥이 지형에 파묻히지 않았는지 확인한다.
+        for (let offsetZ = -4; offsetZ <= 4 && isFlat; offsetZ += 1) { // [NEW] 바닥 영역의 z축 높이를 검사한다.
+          for (let offsetX = -4; offsetX <= 4; offsetX += 1) { // [NEW] 바닥 영역의 x축 높이를 검사한다.
+            const sampleX = rootWorldX + offsetX; // [NEW] 평탄도 검사 x 좌표다.
+            const sampleZ = rootWorldZ + offsetZ; // [NEW] 평탄도 검사 z 좌표다.
+            if (this.getBiomeAt(sampleX, sampleZ) !== BiomeId.Plains || Math.abs(this.getSurfaceHeight(sampleX, sampleZ) - surfaceY) > 1) { // [NEW] 다른 바이옴이나 급경사를 제외한다.
+              isFlat = false; // [NEW] 구조물에 적합하지 않은 지형으로 표시한다.
+              break; // [NEW] 현재 행의 검사를 중단한다.
+            } // [NEW] 평탄도 조건을 끝낸다.
+          } // [NEW] 바닥 x축 검사를 끝낸다.
+        } // [NEW] 오두막 바닥 평탄도 검사를 끝낸다.
+        if (!isFlat) { // [NEW] 경사진 지형인지 확인한다.
+          continue; // [NEW] 지형을 억지로 덮지 않는다.
+        } // [NEW] 평탄도 검사 결과를 끝낸다.
+        for (let offsetZ = -4; offsetZ <= 4; offsetZ += 1) { // [NEW] 바닥과 벽의 z축을 순회한다.
+          for (let offsetX = -4; offsetX <= 4; offsetX += 1) { // [NEW] 바닥과 벽의 x축을 순회한다.
+            this.placeStructureBlock(chunk, worldOriginX, worldOriginZ, rootWorldX + offsetX, surfaceY, rootWorldZ + offsetZ, BlockId.Planks); // [NEW] 오두막 바닥에 판자를 깐다.
+            const edge = Math.abs(offsetX) === 4 || Math.abs(offsetZ) === 4; // [NEW] 외벽 테두리 칸인지 판정한다.
+            if (!edge) continue; // [NEW] 내부 칸에는 벽을 세우지 않는다.
+            for (let wallY = 1; wallY <= 3; wallY += 1) { // [NEW] 3블록 높이의 목재 벽을 만든다.
+              this.placeStructureBlock(chunk, worldOriginX, worldOriginZ, rootWorldX + offsetX, surfaceY + wallY, rootWorldZ + offsetZ, BlockId.Wood); // [NEW] 외벽을 원목으로 세운다.
+            } // [NEW] 벽 높이 생성을 끝낸다.
+          } // [NEW] 바닥과 벽의 x축 배치를 끝낸다.
+        } // [NEW] 오두막 바닥과 벽 배치를 끝낸다.
+        this.clearStructureBlock(chunk, worldOriginX, worldOriginZ, rootWorldX, surfaceY + 1, rootWorldZ - 4); // [NEW] 정면에 1블록 너비의 문 입구를 만든다.
+        this.clearStructureBlock(chunk, worldOriginX, worldOriginZ, rootWorldX, surfaceY + 2, rootWorldZ - 4); // [NEW] 플레이어가 들어갈 수 있도록 문 높이를 비운다.
+        this.replaceStructureBlock(chunk, worldOriginX, worldOriginZ, rootWorldX - 2, surfaceY + 2, rootWorldZ - 4, BlockId.Glass); // [NEW] 정면 창문을 설치한다.
+        this.replaceStructureBlock(chunk, worldOriginX, worldOriginZ, rootWorldX + 2, surfaceY + 2, rootWorldZ - 4, BlockId.Glass); // [NEW] 정면 반대쪽 창문을 설치한다.
+        this.replaceStructureBlock(chunk, worldOriginX, worldOriginZ, rootWorldX - 4, surfaceY + 2, rootWorldZ, BlockId.Glass); // [NEW] 왼쪽 벽 창문을 설치한다.
+        this.replaceStructureBlock(chunk, worldOriginX, worldOriginZ, rootWorldX + 4, surfaceY + 2, rootWorldZ, BlockId.Glass); // [NEW] 오른쪽 벽 창문을 설치한다.
+        for (let offsetZ = -4; offsetZ <= 4; offsetZ += 1) { // [NEW] 낮은 지붕의 z축을 순회한다.
+          for (let offsetX = -4; offsetX <= 4; offsetX += 1) { // [NEW] 낮은 지붕의 x축을 순회한다.
+            this.placeStructureBlock(chunk, worldOriginX, worldOriginZ, rootWorldX + offsetX, surfaceY + 4, rootWorldZ + offsetZ, BlockId.Planks); // [NEW] 평평한 판자 지붕을 덮는다.
+          } // [NEW] 지붕 x축 배치를 끝낸다.
+        } // [NEW] 지붕 배치를 끝낸다.
+        for (let offsetX = -3; offsetX <= 3; offsetX += 1) { // [NEW] 지붕 위 용마루를 순회한다.
+          this.placeStructureBlock(chunk, worldOriginX, worldOriginZ, rootWorldX + offsetX, surfaceY + 5, rootWorldZ, BlockId.Wood); // [NEW] 중앙 용마루로 입체적인 지붕 실루엣을 만든다.
+        } // [NEW] 용마루 배치를 끝낸다.
+      } // [NEW] 후보 셀 x축 순회를 끝낸다.
+    } // [NEW] 오두막 후보 생성을 끝낸다.
+  } // [NEW] 오두막 생성 함수를 끝낸다.
+
+  // [NEW] 월드 좌표의 구조물 블록을 현재 청크에 속할 때만 기록한다.
+  private placeStructureBlock(chunk: Chunk, originX: number, originZ: number, worldX: number, worldY: number, worldZ: number, blockId: BlockId): void { // [NEW] 청크 경계에서 구조물 생성이 안전하게 분리되게 한다.
+    const localX = worldX - originX; // [NEW] 구조물 블록의 청크 로컬 x를 계산한다.
+    const localZ = worldZ - originZ; // [NEW] 구조물 블록의 청크 로컬 z를 계산한다.
+    if (localX < 0 || localX >= CHUNK_WIDTH || localZ < 0 || localZ >= CHUNK_DEPTH || worldY < 0 || worldY >= CHUNK_HEIGHT) { // [NEW] 현재 청크와 높이 범위를 벗어난 블록을 거부한다.
+      return; // [NEW] 인접 청크가 자신의 생성 단계에서 같은 블록을 기록한다.
+    } // [NEW] 구조물 좌표 범위 검사를 끝낸다.
+    if (chunk.getBlock(localX, worldY, localZ) === BlockId.Air) { // [NEW] 지형과 기존 나무를 구조물이 덮지 않게 한다.
+      chunk.setBlock(localX, worldY, localZ, blockId); // [NEW] 비어 있는 칸에 구조물 블록을 기록한다.
+    } // [NEW] 구조물 블록 배치 조건을 끝낸다.
+  } // [NEW] 구조물 블록 배치 함수를 끝낸다.
+
+  // [NEW] 구조물 내부의 문처럼 기존 구조물 블록을 공기로 비운다.
+  private clearStructureBlock(chunk: Chunk, originX: number, originZ: number, worldX: number, worldY: number, worldZ: number): void { // [NEW] 청크 경계에서도 문 입구가 이어지게 한다.
+    const localX = worldX - originX; // [NEW] 문 칸의 청크 로컬 x를 계산한다.
+    const localZ = worldZ - originZ; // [NEW] 문 칸의 청크 로컬 z를 계산한다.
+    if (localX < 0 || localX >= CHUNK_WIDTH || localZ < 0 || localZ >= CHUNK_DEPTH || worldY < 0 || worldY >= CHUNK_HEIGHT) { // [NEW] 현재 청크와 높이 범위를 벗어난 문 칸을 거부한다.
+      return; // [NEW] 인접 청크가 자신의 생성 단계에서 같은 칸을 비운다.
+    } // [NEW] 문 좌표 범위 검사를 끝낸다.
+    chunk.setBlock(localX, worldY, localZ, BlockId.Air); // [NEW] 입구를 공기로 만들어 오두막 안으로 들어가게 한다.
+  } // [NEW] 구조물 공기 칸 처리 함수를 끝낸다.
+
+  // [NEW] 벽으로 먼저 채운 칸에 창문 같은 장식 블록을 덮어쓴다.
+  private replaceStructureBlock(chunk: Chunk, originX: number, originZ: number, worldX: number, worldY: number, worldZ: number, blockId: BlockId): void { // [NEW] 구조물 장식이 이미 놓인 벽 위에도 표시되게 한다.
+    const localX = worldX - originX; // [NEW] 장식 블록의 청크 로컬 x를 계산한다.
+    const localZ = worldZ - originZ; // [NEW] 장식 블록의 청크 로컬 z를 계산한다.
+    if (localX < 0 || localX >= CHUNK_WIDTH || localZ < 0 || localZ >= CHUNK_DEPTH || worldY < 0 || worldY >= CHUNK_HEIGHT) { // [NEW] 현재 청크와 높이 범위를 벗어난 장식을 거부한다.
+      return; // [NEW] 인접 청크가 같은 장식을 자신의 생성 단계에서 기록한다.
+    } // [NEW] 장식 좌표 범위 검사를 끝낸다.
+    chunk.setBlock(localX, worldY, localZ, blockId); // [NEW] 기존 벽 블록을 창문 재질로 교체한다.
+  } // [NEW] 구조물 장식 교체 함수를 끝낸다.
 
   // [NEW] 스트리밍 청크에 이미 로드된 희소 변경분을 적용한다.
   private applyStoredDeltas(chunk: Chunk): void { // [NEW] 언로드 후 재생성한 청크도 플레이어 편집을 복원한다.

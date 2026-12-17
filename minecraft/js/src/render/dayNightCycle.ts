@@ -42,8 +42,8 @@ export class DayNightCycle { // [NEW] 시간 진행과 렌더링 조명 갱신�
     this.skyColor.lerp(this.twilightColor, horizonGlow * 0.62); // [NEW] 새벽과 저녁에 따뜻한 노을색을 섞는다.
     this.scene.background = this.skyColor; // [NEW] 장면 배경에 갱신된 하늘색 객체를 유지한다.
     this.fog.color.copy(this.skyColor); // [NEW] 원거리 안개를 같은 하늘색으로 맞춘다.
-    this.hemisphere.intensity = 0.34 + daylight * 1.02; // [NEW] 밤에는 환경광을 낮추고 낮에는 밝힌다.
-    this.sun.intensity = 0.04 + daylight * 1.76; // [NEW] 태양이 떠오를수록 블록 조명을 강하게 한다.
+    this.hemisphere.intensity = 0.16 + daylight * 0.62; // [NEW] 환경광을 절제해 햇빛 방향과 블록 면 명암을 선명하게 만든다.
+    this.sun.intensity = 0.08 + daylight * 2.18; // [NEW] 낮 햇빛을 강화해 지형의 고저와 그림자를 또렷하게 만든다.
     this.sunColor.set(0xff9a62).lerp(this.whiteColor, daylight); // [NEW] 지평선 태양은 따뜻하고 한낮에는 흰빛으로 바뀐다.
     this.sun.color.copy(this.sunColor); // [NEW] 방향광에 시간대별 색을 적용한다.
     this.sun.position.set(Math.cos(solarAngle) * 90, Math.max(2, sunHeight * 120), Math.sin(solarAngle) * 90); // [NEW] 태양 방향을 원형 궤도로 이동시킨다.

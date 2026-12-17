@@ -176,6 +176,18 @@ body { /* [NEW] Three.js 장면과 어울리는 배경색을 지정한다. */
   font-size: 24px;
 }
 
+.pause-controls {
+  display: grid;
+  gap: 6px;
+}
+
+.pause-controls h2 {
+  margin: 0;
+  color: #ffe36e;
+  font-size: 15px;
+  text-align: center;
+}
+
 .pause-copy,
 .pause-status,
 .pause-hint {
@@ -183,6 +195,21 @@ body { /* [NEW] Three.js 장면과 어울리는 배경색을 지정한다. */
   color: #ded8c9;
   font-size: 13px;
   line-height: 1.5;
+  text-align: center;
+}
+
+.pause-copy {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.pause-lock-status:not(:empty) {
+  margin: 0;
+  color: #ffaaa0;
+  font-size: 12px;
+  line-height: 1.4;
   text-align: center;
 }
 
@@ -670,6 +697,62 @@ body { /* [NEW] Three.js 장면과 어울리는 배경색을 지정한다. */
 .death-overlay h2,
 .death-overlay p {
   margin: 0;
+}
+
+/* Final presentation layer: keep the world readable while giving the HUD a polished game-like frame. */
+#game-container::after {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  content: '';
+  background: radial-gradient(ellipse at center, transparent 54%, rgb(7 15 24 / 18%) 100%);
+}
+
+.save-status {
+  border-color: rgb(255 255 255 / 42%);
+  border-radius: 8px;
+  background: rgb(17 31 42 / 82%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
+  backdrop-filter: blur(8px);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.hotbar {
+  border: 2px solid rgb(255 255 255 / 28%);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgb(29 36 42 / 94%), rgb(10 14 18 / 96%));
+  box-shadow: 0 10px 32px rgb(0 0 0 / 38%), inset 0 1px rgb(255 255 255 / 12%);
+  backdrop-filter: blur(6px);
+}
+
+.hotbar-slot,
+.offhand-slot {
+  border-color: rgb(255 255 255 / 22%);
+  border-radius: 5px;
+  background: linear-gradient(145deg, #343d43, #1b2227);
+  box-shadow: inset 0 1px rgb(255 255 255 / 10%);
+}
+
+.hotbar-slot.is-selected {
+  border: 2px solid #ffe36e;
+  background: linear-gradient(145deg, #5c6261, #293238);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 70%), 0 0 14px rgb(255 227 110 / 38%), inset 0 1px rgb(255 255 255 / 24%);
+}
+
+.survival-hud {
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 70%));
+}
+
+.crosshair::before,
+.crosshair::after {
+  box-shadow: 0 0 3px #000000, 0 0 1px #ffffff;
+}
+
+.inventory-panel,
+.pause-menu {
+  backdrop-filter: blur(5px);
 }
 
 @media (max-width: 560px) {

@@ -1,5 +1,5 @@
 // [NEW] 시작점은 월드 스트리밍·청크 리메싱·렌더링 모듈만 연결한다.
-import { BoxGeometry, Color, DirectionalLight, EdgesGeometry, Fog, Group, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshLambertMaterial, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from 'three'; // [NEW] 장면·타겟 외곽선·청크 메시를 렌더링한다.
+import { BoxGeometry, Color, DirectionalLight, EdgesGeometry, Fog, Group, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshLambertMaterial, PCFSoftShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from 'three'; // [NEW] 장면·타겟 외곽선·청크 메시를 렌더링한다.
 import { BlockId, CHUNK_DEPTH, CHUNK_HEIGHT, CHUNK_LOADS_PER_FRAME, CHUNK_MESHES_PER_FRAME, CHUNK_UNLOADS_PER_FRAME, CHUNK_WIDTH, FOG_END_CHUNKS, FOG_START_CHUNKS, MAX_FRAME_DELTA, PLAYER_COLLISION_EPSILON, PLAYER_WIDTH, RENDER_DISTANCE_CHUNKS, SEA_LEVEL, SKY_COLOR, WORLD_SEED } from './engine/constants'; // [NEW] 렌더링·블록·월드 설정을 공유한다.
 import { SoundEffects } from './audio/soundEffects'; // [NEW] Web Audio 합성 효과음을 메인 조립부에 연결한다.
 import { createTextureAtlas } from './engine/textureAtlas'; // [NEW] 프로시저럴 픽셀 아틀라스를 만든다.
@@ -12,8 +12,9 @@ import { FirstPersonViewModel } from './render/firstPersonViewModel'; // [NEW] �
 import { Hud } from './ui/hud'; // [NEW] 핫바·크로스헤어·F3 디버그를 연결한다.
 import { Inventory, isPlaceableBlockItem } from './entities/inventory'; // [NEW] 블록 스택과 제작 재료를 저장한다. // [NEW]
 import { CraftItemId } from './entities/inventory';
+import { CloudSystem } from './render/cloudSystem';
 import { ItemEntityManager } from './entities/itemEntity'; // [NEW] 블록 파괴 드롭의 월드 물리와 픽업을 연결한다. // [NEW]
-import { MobManager } from './entities/mob';
+import { CreatureSystem } from './entities/creatureSystem';
 import { PlayerVitals } from './entities/playerVitals';
 import { InventoryUi } from './ui/inventoryUi'; // [NEW] E 키 인벤토리와 간이 조합 UI를 연결한다. // [NEW]
 import { createGeometryFromBuffers, meshChunkBuffers, type ChunkMeshBufferData } from './world/mesher';
@@ -232,12 +233,23 @@ const worldFog = new Fog(SKY_COLOR, CHUNK_WIDTH * FOG_START_CHUNKS, CHUNK_WIDTH 
 scene.fog = worldFog; // [NEW] 월드 안개를 장면에 연결한다.
 
 // [NEW] 지형 표면의 픽셀 텍스처와 방향 명암이 보이도록 조명을 준비한다.
-const hemisphereLight = new HemisphereLight(0xffffff, 0x64705a, 1.35); // [NEW] 하늘빛과 지면 반사광을 함께 표현한다.
+const hemisphereLight = new HemisphereLight(0x9ed7f2, 0x35402d, 0.86); // [NEW] 하늘빛은 절제하고 지면 반사광은 어둡게 유지해 블록 대비를 살린다.
 scene.add(hemisphereLight); // [NEW] 환경 조명을 장면에 추가한다.
-const sunLight = new DirectionalLight(0xffffff, 1.8); // [NEW] 블록 면의 방향 차이를 드러내는 빛을 만든다.
+const sunLight = new DirectionalLight(0xffffff, 2.0); // [NEW] 블록 면의 방향 차이를 드러내는 빛을 만든다.
 sunLight.position.set(-80, 120, 70); // [NEW] 큰 월드에서도 일정한 방향으로 햇빛을 비춘다.
+sunLight.castShadow = true; // [NEW] 지형과 나무가 서로 그림자를 드리워 복셀 깊이감을 만든다.
+sunLight.shadow.mapSize.set(1024, 1024); // [NEW] 그림자 해상도를 픽셀 월드에 맞춘다.
+sunLight.shadow.camera.near = 1; // [NEW] 가까운 그림자 클리핑을 방지한다.
+sunLight.shadow.camera.far = 260; // [NEW] 플레이어 주변의 충분한 지형을 그림자에 포함한다.
+sunLight.shadow.camera.left = -96; // [NEW] 그림자 카메라의 서쪽 범위를 지정한다.
+sunLight.shadow.camera.right = 96; // [NEW] 그림자 카메라의 동쪽 범위를 지정한다.
+sunLight.shadow.camera.top = 96; // [NEW] 그림자 카메라의 북쪽 범위를 지정한다.
+sunLight.shadow.camera.bottom = -96; // [NEW] 그림자 카메라의 남쪽 범위를 지정한다.
+sunLight.shadow.bias = -0.0002; // [NEW] 복셀 표면의 그림자 아티팩트를 줄인다.
 scene.add(sunLight); // [NEW] 방향성 빛을 장면에 추가한다.
+scene.add(sunLight.target); // [NEW] 태양 그림자 중심이 플레이어를 따라가도록 광원 타겟을 장면에 포함한다.
 const dayNightCycle = new DayNightCycle(scene, worldFog, hemisphereLight, sunLight); // [NEW] 시간에 따라 하늘색과 두 조명 밝기를 순환시킨다.
+const cloudSystem = new CloudSystem(scene);
 
 // [NEW] 청크 하나당 공유할 불투명·투명 재질을 만든다.
 const atlas = createTextureAtlas(); // [NEW] 외부 이미지 없이 모든 블록 픽셀 무늬를 준비한다.
@@ -320,10 +332,12 @@ function handleRenderDistanceInput(): void {
 renderDistanceInput.addEventListener('input', handleRenderDistanceInput);
 
 // [NEW] 브라우저 화면 크기에 맞춘 GPU 렌더러를 만든다.
-const renderer = new WebGLRenderer({ antialias: true }); // [NEW] 블록 가장자리 계단 현상을 줄인다.
+const renderer = new WebGLRenderer({ antialias: false }); // [NEW] 픽셀 월드의 또렷한 블록 경계를 유지한다.
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // [NEW] 고해상도 화면의 과도한 픽셀 비용을 제한한다.
 renderer.setSize(window.innerWidth, window.innerHeight); // [NEW] 초기 캔버스 크기를 창에 맞춘다.
 renderer.outputColorSpace = SRGBColorSpace; // [NEW] 텍스처 색상을 브라우저에 자연스럽게 표시한다.
+renderer.shadowMap.enabled = true; // [NEW] 태양광 그림자 버퍼를 켠다.
+renderer.shadowMap.type = PCFSoftShadowMap; // [NEW] 픽셀 가장자리는 유지하면서 그림자만 자연스럽게 완화한다.
 gameContainer.appendChild(renderer.domElement); // [NEW] WebGL 캔버스를 게임 화면에 추가한다.
 
 // [NEW] 플레이어 발 AABB의 어느 모서리가 받치고 있어도 실제 지면 재질을 찾는다.
@@ -419,10 +433,13 @@ itemEntities.restore(startSelection.savedWorld?.items ?? []); // [NEW] 저장된
 let deathCountdownSeconds = 0;
 let deathSequenceActive = false;
 let gameplayStarted = false;
-const mobEntities = new MobManager(scene, world, (directionX, directionZ, damage) => {
+const mobEntities = new CreatureSystem(scene, world, (directionX, directionZ, damage) => {
   applyPlayerDamage(damage, directionX, directionZ);
 }, (dropId, x, y, z) => {
   itemEntities.spawn(dropId, x, y, z);
+  requestSave();
+}, (chunkKeys) => {
+  rebuildEditedChunks(chunkKeys);
   requestSave();
 });
 function beginDeathSequence(): void {
@@ -599,6 +616,8 @@ function installChunkMesh(chunkKey: string, meshData: ChunkMeshBufferData): void
   if (opaqueGeometry.getAttribute('position').count > 0) {
     const opaqueMesh = new Mesh(opaqueGeometry, opaqueMaterial);
     opaqueMesh.renderOrder = 0;
+    opaqueMesh.castShadow = true;
+    opaqueMesh.receiveShadow = true;
     renderObjects.opaque = opaqueMesh;
   } else {
     opaqueGeometry.dispose();
@@ -606,6 +625,8 @@ function installChunkMesh(chunkKey: string, meshData: ChunkMeshBufferData): void
   if (transparentGeometry.getAttribute('position').count > 0) {
     const transparentMesh = new Mesh(transparentGeometry, transparentMaterial);
     transparentMesh.renderOrder = 1;
+    transparentMesh.castShadow = true;
+    transparentMesh.receiveShadow = true;
     renderObjects.transparent = transparentMesh;
   } else {
     transparentGeometry.dispose();
@@ -709,6 +730,13 @@ function resetMining(): void {
   miningElapsedSeconds = 0;
 }
 
+function getBlockDrop(blockId: BlockId): BlockId | CraftItemId {
+  if (blockId === BlockId.CoalOre) return CraftItemId.Coal;
+  if (blockId === BlockId.IronOre) return CraftItemId.RawIron;
+  if (blockId === BlockId.DiamondOre) return CraftItemId.Diamond;
+  return blockId;
+}
+
 function breakTargetBlock(): void {
   const blockX = rayHit.blockPosition.x;
   const blockY = rayHit.blockPosition.y;
@@ -724,7 +752,7 @@ function breakTargetBlock(): void {
   sounds.playBreak(blockId);
   blockParticles.burst(blockX + 0.5, blockY + 0.5, blockZ + 0.5, blockId);
   if (blockId !== BlockId.Water) {
-    itemEntities.spawn(blockId, blockX + 0.5, blockY + 0.5, blockZ + 0.5);
+    itemEntities.spawn(getBlockDrop(blockId), blockX + 0.5, blockY + 0.5, blockZ + 0.5);
   }
   rebuildEditedChunks(affectedChunks);
   requestSave();
@@ -763,7 +791,6 @@ function handleBlockMouseDown(event: MouseEvent): void { // [NEW] 포인터 잠�
   if (inventoryUi?.isOpen) { // [NEW] 인벤토리 메뉴 위에서 블록을 편집하지 않게 한다. // [NEW]
     return; // [NEW] 메뉴가 열려 있으면 월드 클릭 처리를 중단한다. // [NEW]
   } // [NEW] 인벤토리 입력 게이트를 끝낸다. // [NEW]
-  let clickedButton: number = event.button;
   event.preventDefault(); // [NEW] 캔버스의 기본 선택 동작과 우클릭 메뉴를 막는다.
   viewModel.swing(); // [NEW] 블록 편집 클릭 때 팔과 손에 스윙 애니메이션을 준다.
   if (event.button === 0) {
@@ -794,21 +821,6 @@ function handleBlockMouseDown(event: MouseEvent): void { // [NEW] 포인터 잠�
   const blockX = rayHit.blockPosition.x; // [NEW] 타겟 블록의 월드 x 좌표다.
   const blockY = rayHit.blockPosition.y; // [NEW] 타겟 블록의 월드 y 좌표다.
   const blockZ = rayHit.blockPosition.z; // [NEW] 타겟 블록의 월드 z 좌표다.
-  if (clickedButton === 0) { // [NEW] 남은 좌클릭 경로는 채굴 분기에서 처리한다.
-    if (rayHit.blockId !== BlockId.Bedrock) { // [NEW] 기반암은 파괴할 수 없게 보호한다.
-      const affectedChunks = world.setBlockAt(blockX, blockY, blockZ, BlockId.Air); // [NEW] 블록을 비우고 실제 변경된 청크를 수집한다.
-      if (affectedChunks.length > 0) { // [NEW] 블록 편집이 실제 반영됐는지 확인한다.
-        sounds.playBreak(rayHit.blockId); // [NEW] 부서진 블록 재질에 맞는 합성 파괴음을 낸다.
-        blockParticles.burst(blockX + 0.5, blockY + 0.5, blockZ + 0.5, rayHit.blockId); // [NEW] 블록 중심에서 작은 픽셀 파편을 방출한다.
-        if (rayHit.blockId !== BlockId.Water) { // [NEW] 물은 파괴할 수 있지만 아이템 드롭은 만들지 않는다. // [NEW]
-          itemEntities.spawn(rayHit.blockId, blockX + 0.5, blockY + 0.5, blockZ + 0.5); // [NEW] 고체 블록 아이템을 월드에 물리 엔티티로 떨어뜨린다. // [NEW]
-        } // [NEW] 물과 고체 블록의 드롭 처리를 끝낸다. // [NEW]
-        rebuildEditedChunks(affectedChunks); // [NEW] 경계 이웃까지 변경 메시를 즉시 갱신한다.
-        requestSave(); // [NEW] 파괴한 블록 델타를 즉시 IndexedDB 저장 큐에 넣는다.
-      } // [NEW] 파괴 성공 효과 처리를 끝낸다.
-    } // [NEW] 기반암 파괴 제한을 끝낸다.
-    return; // [NEW] 좌클릭 처리 뒤 설치 경로로 흘러가지 않는다.
-  } // [NEW] 좌클릭 분기를 끝낸다.
   const adjacentX = blockX + rayHit.normal.x; // [NEW] 맞은 면 법선 바깥의 인접 블록 x다.
   const adjacentY = blockY + rayHit.normal.y; // [NEW] 맞은 면 법선 바깥의 인접 블록 y다.
   const adjacentZ = blockZ + rayHit.normal.z; // [NEW] 맞은 면 법선 바깥의 인접 블록 z다.
@@ -963,6 +975,7 @@ function disposeGame(): void { // [NEW] 화면을 떠날 때 WebGL과 효과 자
   viewModel.dispose(); // [NEW] 카메라 자식 모델과 지오메트리를 해제한다.
   itemEntities.dispose(); // [NEW] 드롭 메시와 공유 GPU 자원을 해제한다. // [NEW]
   mobEntities.dispose();
+  cloudSystem.dispose(scene);
   blockParticles.dispose(); // [NEW] 파편 렌더 객체와 GPU 버퍼를 해제한다.
   sounds.dispose(); // [NEW] Web Audio 컨텍스트를 닫는다.
   for (const chunkKey of renderObjectsByChunkKey.keys()) { // [NEW] 현재 장면에 남은 청크 메시를 순서대로 정리한다.
@@ -1013,6 +1026,7 @@ function renderFrame(): void { // [NEW] 게임의 렌더 루프를 실행한다.
   playerAvatar.visible = controller.isThirdPerson;
   playerAvatar.position.set(playerPosition.x, playerPosition.y, playerPosition.z);
   playerAvatar.rotation.y = controller.yawRadians;
+  sunLight.target.position.set(playerPosition.x, playerPosition.y, playerPosition.z);
   playerAvatarHead.rotation.x = controller.pitchRadians;
   viewModel.setThirdPerson(controller.isThirdPerson);
   const simulationDeltaSeconds = Math.min(frameDeltaSeconds, MAX_FRAME_DELTA);
@@ -1024,6 +1038,7 @@ function renderFrame(): void { // [NEW] 게임의 렌더 루프를 실행한다.
   if (vitals.healthPoints !== previousHealth || vitals.hungerPoints !== previousHunger || vitals.isDead) {
     hud.updateVitals(vitals.healthPoints, vitals.hungerPoints);
   }
+  cloudSystem.update(simulationDeltaSeconds, playerPosition.x, playerPosition.z);
   if (vitals.isDead) {
     beginDeathSequence();
   }
@@ -1053,7 +1068,7 @@ function renderFrame(): void { // [NEW] 게임의 렌더 루프를 실행한다.
   processChunkQueues(); // [NEW] 청크 메시 변경을 제한된 프레임 예산으로 처리한다.
   const activePlayerChunkKey = getChunkKey(centerChunkX, centerChunkZ);
   if (gameplayStarted && world.getChunk(activePlayerChunkKey) && !deathSequenceActive && !hud.isPauseMenuOpen && !inventoryUi?.isOpen) {
-    mobEntities.update(simulationDeltaSeconds, playerPosition.x, playerPosition.y, playerPosition.z);
+    mobEntities.update(simulationDeltaSeconds, playerPosition.x, playerPosition.y, playerPosition.z, dayNightCycle.timeOfDay);
     itemEntities.update(Math.min(frameDeltaSeconds, MAX_FRAME_DELTA), playerPosition);
   }
   hud.setUnderwater(controller.isInWater);

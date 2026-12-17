@@ -1,6 +1,6 @@
 // [NEW] PointerLock 시점, 고정 타임스텝 이동, 블록 충돌과 물속 물리를 담당한다.
 import { PerspectiveCamera, Vector3 } from 'three'; // [NEW] 카메라와 재사용할 플레이어 위치를 연결한다.
-import { BlockId, FIXED_TIME_STEP, GRAVITY, JUMP_VELOCITY, MAX_FRAME_DELTA, PLAYER_COLLISION_EPSILON, PLAYER_CROUCH_EYE_HEIGHT, PLAYER_CROUCH_HEIGHT, PLAYER_CROUCH_SPEED, PLAYER_EYE_HEIGHT, PLAYER_GROUND_ACCELERATION, PLAYER_HEIGHT, PLAYER_MAX_PITCH, PLAYER_MOUSE_SENSITIVITY, PLAYER_SWEEP_STEP, PLAYER_WALK_SPEED, PLAYER_WATER_ACCELERATION, PLAYER_WATER_SPEED_MULTIPLIER, PLAYER_WATER_VERTICAL_DRAG, PLAYER_WIDTH, WATER_BUOYANCY } from '../engine/constants'; // [NEW] 물리 설정을 공통 상수에서 가져온다.
+import { BlockId, DOUBLE_TAP_SPRINT_WINDOW_MS, FIXED_TIME_STEP, GRAVITY, JUMP_VELOCITY, MAX_FRAME_DELTA, PLAYER_COLLISION_EPSILON, PLAYER_CROUCH_EYE_HEIGHT, PLAYER_CROUCH_HEIGHT, PLAYER_CROUCH_SPEED, PLAYER_EYE_HEIGHT, PLAYER_GROUND_ACCELERATION, PLAYER_HEIGHT, PLAYER_MAX_PITCH, PLAYER_MOUSE_SENSITIVITY, PLAYER_SPRINT_MULTIPLIER, PLAYER_SWEEP_STEP, PLAYER_WALK_SPEED, PLAYER_WATER_ACCELERATION, PLAYER_WATER_SPEED_MULTIPLIER, PLAYER_WATER_VERTICAL_DRAG, PLAYER_WIDTH, WATER_BUOYANCY } from '../engine/constants'; // [NEW] 물리 설정을 공통 상수에서 가져온다.
 import { World } from '../world/world'; // [NEW] 월드 좌표에서 충돌 블록을 조회한다.
 
 type MovementAxis = 'x' | 'y' | 'z'; // [NEW] 축별 스윕에서 허용할 좌표를 제한한다.
@@ -29,7 +29,7 @@ export class PlayerController { // [NEW] 입력·중력·충돌·시점 회전�
   private velocityZ = 0; // [NEW] z축 수평 속도다.
   private yaw = 0; // [NEW] 좌우 시점 회전 라디안이다.
   private pitch = 0; // [NEW] 상하 시점 회전 라디안이다.
-  private lastWPressedAt = 0;
+  private lastWPressedAt: number | null = null;
   private doubleTapSprinting = false;
   private thirdPerson = false;
   private sprinting = false;
@@ -148,6 +148,7 @@ export class PlayerController { // [NEW] 입력·중력·충돌·시점 회전�
       this.jumpRequested = false; // [NEW] 메뉴 중 예약된 점프가 나중에 실행되지 않게 한다.
       this.doubleTapSprinting = false;
       this.sprinting = false;
+      this.lastWPressedAt = null;
     } // [NEW] 입력 잠금 상태 처리를 끝낸다.
   } // [NEW] 플레이어 입력 게이트를 끝낸다.
 
@@ -233,6 +234,7 @@ export class PlayerController { // [NEW] 입력·중력·충돌·시점 회전�
     this.jumpRequested = false; // [NEW] 잠금이 풀릴 때 예약된 점프를 취소한다.
     this.doubleTapSprinting = false;
     this.sprinting = false;
+    this.lastWPressedAt = null;
   }; // [NEW] 잠금 변경 핸들러를 끝낸다.
 
   // [NEW] 잠금 거부를 콘솔에 명시해 무반응처럼 보이는 실패를 피한다.
@@ -259,12 +261,12 @@ export class PlayerController { // [NEW] 입력·중력·충돌·시점 회전�
       this.togglePerspective();
       return;
     }
-    if (event.code === 'Space' || event.code === 'ShiftLeft' || event.code === 'ShiftRight' || event.code === 'ControlLeft' || event.code === 'ControlRight') { // [NEW] 게임 조작 키의 브라우저 기본 동작을 막는다.
+    if (event.code === 'Space' || event.code === 'ShiftLeft' || event.code === 'ShiftRight' || event.code === 'ControlLeft' || event.code === 'ControlRight' || (event.code === 'KeyW' && (this.pressedKeys.has('ControlLeft') || this.pressedKeys.has('ControlRight')))) { // [NEW] 게임 조작 키와 Ctrl+W의 브라우저 기본 동작을 막는다.
       event.preventDefault(); // [NEW] Space 스크롤과 Shift 기본 동작을 방지한다.
     } // [NEW] 기본 키 동작 방지를 끝낸다.
     if (event.code === 'KeyW' && !event.repeat) {
       const now = performance.now();
-      this.doubleTapSprinting = now - this.lastWPressedAt <= 300;
+      this.doubleTapSprinting = this.lastWPressedAt !== null && now - this.lastWPressedAt <= DOUBLE_TAP_SPRINT_WINDOW_MS;
       this.lastWPressedAt = now;
     }
     if (event.code === 'Space' && !event.repeat) { // [NEW] 키를 누르고 있는 동안 연속 점프가 쌓이지 않게 한다.
@@ -341,7 +343,7 @@ export class PlayerController { // [NEW] 입력·중력·충돌·시점 회전�
     const crouchInput = this.pointerLocked && (this.pressedKeys.has('ShiftLeft') || this.pressedKeys.has('ShiftRight')); // [NEW] 두 Shift 키를 같은 웅크림 입력으로 취급한다.
     const sprintInput = this.pointerLocked && !underwater && !crouchInput && forwardInput > 0 && (this.pressedKeys.has('ControlLeft') || this.pressedKeys.has('ControlRight') || this.doubleTapSprinting);
     this.sprinting = sprintInput;
-    const baseSpeed = crouchInput ? PLAYER_CROUCH_SPEED : sprintInput ? PLAYER_WALK_SPEED * 1.65 : PLAYER_WALK_SPEED; // [NEW] 웅크림과 달리기를 걷기 속도에 반영한다.
+    const baseSpeed = crouchInput ? PLAYER_CROUCH_SPEED : sprintInput ? PLAYER_WALK_SPEED * PLAYER_SPRINT_MULTIPLIER : PLAYER_WALK_SPEED; // [NEW] 웅크림과 달리기를 걷기 속도에 반영한다.
     const speed = underwater ? baseSpeed * PLAYER_WATER_SPEED_MULTIPLIER : baseSpeed; // [NEW] 수중에서는 걷기와 웅크림 모두 감속한다.
     const sineYaw = Math.sin(this.yaw); // [NEW] 현재 시점 방향을 재사용해 전후좌우를 계산한다.
     const cosineYaw = Math.cos(this.yaw); // [NEW] 현재 시점 방향을 재사용해 전후좌우를 계산한다.
